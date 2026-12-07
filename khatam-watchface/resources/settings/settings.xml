@@ -1,0 +1,270 @@
+<settings>
+    <setting propertyKey="@Properties.Color" title="@Strings.s0">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s1</listEntry>
+            <listEntry value="1">@Strings.s2</listEntry>
+            <listEntry value="2">@Strings.s3</listEntry>
+            <listEntry value="3">@Strings.s4</listEntry>
+            <listEntry value="4">@Strings.s5</listEntry>
+            <listEntry value="5">@Strings.s6</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Ornament" title="@Strings.s7">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.Slot0" title="@Strings.s8">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot1" title="@Strings.s19">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot2" title="@Strings.s20">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot3" title="@Strings.s21">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot4" title="@Strings.s22">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot5" title="@Strings.s23">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot6" title="@Strings.s24">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Slot7" title="@Strings.s25">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s9</listEntry>
+            <listEntry value="1">@Strings.s10</listEntry>
+            <listEntry value="2">@Strings.s11</listEntry>
+            <listEntry value="3">@Strings.s12</listEntry>
+            <listEntry value="4">@Strings.s13</listEntry>
+            <listEntry value="5">@Strings.s14</listEntry>
+            <listEntry value="6">@Strings.s15</listEntry>
+            <listEntry value="7">@Strings.s16</listEntry>
+            <listEntry value="8">@Strings.s17</listEntry>
+            <listEntry value="9">@Strings.s18</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Method" title="@Strings.s26">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s27</listEntry>
+            <listEntry value="1">@Strings.s28</listEntry>
+            <listEntry value="2">@Strings.s29</listEntry>
+            <listEntry value="3">@Strings.s30</listEntry>
+            <listEntry value="4">@Strings.s31</listEntry>
+            <listEntry value="5">@Strings.s32</listEntry>
+            <listEntry value="6">@Strings.s33</listEntry>
+            <listEntry value="7">@Strings.s34</listEntry>
+            <listEntry value="8">@Strings.s35</listEntry>
+            <listEntry value="9">@Strings.s36</listEntry>
+            <listEntry value="10">@Strings.s37</listEntry>
+            <listEntry value="11">@Strings.s38</listEntry>
+            <listEntry value="12">@Strings.s39</listEntry>
+            <listEntry value="13">@Strings.s40</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Asr" title="@Strings.s41">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s42</listEntry>
+            <listEntry value="1">@Strings.s43</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AdjFajr" title="@Strings.s44">
+        <settingConfig type="numeric" min="-60" max="60" />
+    </setting>
+    <setting propertyKey="@Properties.AdjDhuhr" title="@Strings.s45">
+        <settingConfig type="numeric" min="-60" max="60" />
+    </setting>
+    <setting propertyKey="@Properties.AdjAsr" title="@Strings.s46">
+        <settingConfig type="numeric" min="-60" max="60" />
+    </setting>
+    <setting propertyKey="@Properties.AdjMaghrib" title="@Strings.s47">
+        <settingConfig type="numeric" min="-60" max="60" />
+    </setting>
+    <setting propertyKey="@Properties.AdjIsha" title="@Strings.s48">
+        <settingConfig type="numeric" min="-60" max="60" />
+    </setting>
+    <setting propertyKey="@Properties.HijriAdj" title="@Strings.s49">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s50</listEntry>
+            <listEntry value="1">@Strings.s51</listEntry>
+            <listEntry value="2">@Strings.s52</listEntry>
+            <listEntry value="3">@Strings.s53</listEntry>
+            <listEntry value="4">@Strings.s54</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Lat" title="@Strings.s55">
+        <settingConfig type="numeric" min="-90" max="90" />
+    </setting>
+    <setting propertyKey="@Properties.Lng" title="@Strings.s56">
+        <settingConfig type="numeric" min="-180" max="180" />
+    </setting>
+    <setting propertyKey="@Properties.AlertBefore" title="@Strings.s57">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AlertMin" title="@Strings.s58">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s59</listEntry>
+            <listEntry value="1">@Strings.s60</listEntry>
+            <listEntry value="2">@Strings.s61</listEntry>
+            <listEntry value="3">@Strings.s62</listEntry>
+            <listEntry value="4">@Strings.s63</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AlertAtTime" title="@Strings.s64">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AlertFajr" title="@Strings.s65">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AlertDhuhr" title="@Strings.s66">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AlertAsr" title="@Strings.s67">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AlertMaghrib" title="@Strings.s68">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AlertIsha" title="@Strings.s69">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.NotifSecs" title="@Strings.s70">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s71</listEntry>
+            <listEntry value="1">@Strings.s72</listEntry>
+            <listEntry value="2">@Strings.s73</listEntry>
+            <listEntry value="3">@Strings.s74</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.Azkar" title="@Strings.s75">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AzkarFreq" title="@Strings.s76">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s77</listEntry>
+            <listEntry value="1">@Strings.s78</listEntry>
+            <listEntry value="2">@Strings.s79</listEntry>
+            <listEntry value="3">@Strings.s80</listEntry>
+            <listEntry value="4">@Strings.s81</listEntry>
+            <listEntry value="5">@Strings.s82</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AzZikr" title="@Strings.s83">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AzAyah" title="@Strings.s84">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AzDua" title="@Strings.s85">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AzHadith" title="@Strings.s86">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AzkarOrder" title="@Strings.s87">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s88</listEntry>
+            <listEntry value="1">@Strings.s89</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.AzkarEnglish" title="@Strings.s90">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.AzkarNightPause" title="@Strings.s91">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.NightMode" title="@Strings.s92">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.s93</listEntry>
+            <listEntry value="1">@Strings.s94</listEntry>
+            <listEntry value="2">@Strings.s95</listEntry>
+            <listEntry value="3">@Strings.s96</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.NightStart" title="@Strings.s97">
+        <settingConfig type="numeric" min="0" max="23" />
+    </setting>
+    <setting propertyKey="@Properties.NightEnd" title="@Strings.s98">
+        <settingConfig type="numeric" min="0" max="23" />
+    </setting>
+</settings>

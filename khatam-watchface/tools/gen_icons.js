@@ -13,7 +13,7 @@ const ICONS = [
   'M4 18h16M7 14a5 5 0 0 1 10 0M12 4v3M5 8l2 2M19 8l-2 2', // H sunset
   'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', // I notifications
 ];
-const S = 18;
+const S = 26;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: S * ICONS.length, height: S }, deviceScaleFactor: 1 });

@@ -27,8 +27,8 @@ class KhatamView extends WatchUi.WatchFace {
     const THEMES = [[0xE9C46A, 0x5CE1E6], [0x3DDC97, 0xFFC857], [0x7AA5FF, 0xFFB86B],
                     [0xFF9A62, 0x7FE0D0], [0x2EC4D6, 0xFFD166], [0xE8E6E1, 0xFF8A65]];
     const SKY = [0xF6B26B, 0xFFD966, 0xF4845F, 0xC9589B, 0x5B70D6];
-    const SLOT_X = [227.0, 345.8, 395.0, 345.8, 227.0, 108.2, 59.0, 108.2];
-    const SLOT_Y = [59.0, 108.2, 227.0, 345.8, 395.0, 345.8, 227.0, 108.2];
+    const SLOT_X = [227.0, 347.0, 397.0, 347.0, 227.0, 107.0, 57.0, 107.0];
+    const SLOT_Y = [57.0, 107.0, 227.0, 347.0, 397.0, 347.0, 227.0, 107.0];
     const ALERT_MINS = [5, 10, 15, 20, 30];
     const NOTIF_SECS = [5, 10, 15, 20];
     const AZKAR_MINS = [30, 60, 120, 180];
@@ -65,7 +65,7 @@ class KhatamView extends WatchUi.WatchFace {
     var nightNow = false;
 
     // ---- fonts
-    var fTime; var fTimeThin; var fCount; var fMid; var fSlot; var fSmall; var fBig; var fTitle; var fItalic; var fItalicS;
+    var fTime; var fTimeThin; var fCount; var fMid; var fSlot; var fSlotM; var fSlotL; var fSmall; var fBig; var fTitle; var fItalic; var fItalicS;
     var fAr30; var fAr40; var fAr76 = null; var fPhr = null; var fLab = null; var fIcons;
 
     function initialize() {
@@ -171,7 +171,9 @@ class KhatamView extends WatchUi.WatchFace {
         fTitle = vfont(44, bold);      if (fTitle == null) { fTitle = Gfx.FONT_LARGE; }
         fCount = vfont(38, bold);      if (fCount == null) { fCount = Gfx.FONT_LARGE; }
         fMid = vfont(25, bold);        if (fMid == null) { fMid = Gfx.FONT_SMALL; }
-        fSlot = vfont(22, bold);       if (fSlot == null) { fSlot = Gfx.FONT_TINY; }
+        fSlot = vfont(23, bold);       if (fSlot == null) { fSlot = Gfx.FONT_TINY; }
+        fSlotM = vfont(27, bold);      if (fSlotM == null) { fSlotM = Gfx.FONT_TINY; }
+        fSlotL = vfont(32, bold);      if (fSlotL == null) { fSlotL = Gfx.FONT_SMALL; }
         fSmall = vfont(19, reg);       if (fSmall == null) { fSmall = Gfx.FONT_XTINY; }
         fItalic = vfont(22, ital);     if (fItalic == null) { fItalic = Gfx.FONT_TINY; }
         fItalicS = vfont(18, ital);    if (fItalicS == null) { fItalicS = Gfx.FONT_XTINY; }
@@ -342,19 +344,22 @@ class KhatamView extends WatchUi.WatchFace {
             var info = Activity.getActivityInfo();
             if (info != null) { hr = info.currentHeartRate; }
             if (hr == null && (ActivityMonitor has :getHeartRateHistory)) {
-                var s = ActivityMonitor.getHeartRateHistory(1, true).next();
-                if (s != null && s.heartRate != ActivityMonitor.INVALID_HR_SAMPLE) { hr = s.heartRate; }
+                var hit = ActivityMonitor.getHeartRateHistory(5, true);
+                var s = hit.next();
+                while (s != null && s.heartRate == ActivityMonitor.INVALID_HR_SAMPLE) { s = hit.next(); }
+                if (s != null) { hr = s.heartRate; }
             }
             if (hr != null) { v = hr.toString(); pct = (hr - 40) * 100 / 140; }
         } else if (type == 3 || type == 5) {
             var it = null;
             if ((Toybox has :SensorHistory)) {
-                if (type == 3 && (SensorHistory has :getBodyBatteryHistory)) { it = SensorHistory.getBodyBatteryHistory({ :period => 1 }); }
-                if (type == 5 && (SensorHistory has :getStressHistory)) { it = SensorHistory.getStressHistory({ :period => 1 }); }
+                if (type == 3 && (SensorHistory has :getBodyBatteryHistory)) { it = SensorHistory.getBodyBatteryHistory({ :period => 6 }); }
+                if (type == 5 && (SensorHistory has :getStressHistory)) { it = SensorHistory.getStressHistory({ :period => 6 }); }
             }
             if (it != null) {
                 var s = it.next();
-                if (s != null && s.data != null) { v = s.data.toNumber().toString(); pct = s.data.toNumber(); }
+                while (s != null && s.data == null) { s = it.next(); }
+                if (s != null) { v = s.data.toNumber().toString(); pct = s.data.toNumber(); }
             }
         } else if (type == 4) {
             if ((Toybox has :Weather)) {
@@ -507,7 +512,7 @@ class KhatamView extends WatchUi.WatchFace {
         if (times != null) {
             var f = times[0];
             var b = [0.0, (times[1] - f) / 4.0, (times[2] - f) / 4.0, (times[3] - f) / 4.0, (times[4] - f) / 4.0, 360.0];
-            for (var i = 0; i < 5; i++) { arc(dc, 217, b[i] + 1, b[i + 1] - 1, 6, dim(SKY[i], 0.5)); }
+            for (var i = 0; i < 5; i++) { arc(dc, 217, b[i] + 1, b[i + 1] - 1, 6, dim(SKY[i], 0.75)); }
             var a = (((nowMin - f) % 1440 + 1440) % 1440) / 4.0;
             arc(dc, 217, 0, a, 6, accent);
             var ar = Math.toRadians(a);
@@ -545,25 +550,27 @@ class KhatamView extends WatchUi.WatchFace {
             if (s == null) { continue; }
             var x = p(SLOT_X[i]); var y = p(SLOT_Y[i]);
             dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
-            dc.fillCircle(x, y, p(29));
-            dc.setPenWidth(p(3.5));
-            dc.setColor(dim(accent, 0.28), Gfx.COLOR_TRANSPARENT);
-            dc.drawArc(x, y, p(26), Gfx.ARC_CLOCKWISE, 225, 315);
+            dc.fillCircle(x, y, p(36));
+            dc.setPenWidth(p(4));
+            dc.setColor(dim(accent, 0.4), Gfx.COLOR_TRANSPARENT);
+            dc.drawArc(x, y, p(33), Gfx.ARC_CLOCKWISE, 225, 315);
             if (s[1] > 0) {
                 dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-                dc.drawArc(x, y, p(26), Gfx.ARC_CLOCKWISE, 225, norm(225 - 270 * s[1] / 100.0));
+                dc.drawArc(x, y, p(33), Gfx.ARC_CLOCKWISE, 225, norm(225 - 270 * s[1] / 100.0));
             }
+            var n = s[0].length();
+            var vf = (n <= 3) ? fSlotL : ((n == 4) ? fSlotM : fSlot);
             dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(x, y - p(4), fSlot, s[0], Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(x, y - p(6), vf, s[0], Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
             dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(x, y + p(17), fIcons, (65 + s[2]).toChar().toString(), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(x, y + p(21), fIcons, (65 + s[2]).toChar().toString(), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
         }
 
         // centre
         var hj = PrayerCalc.hijri(day.year, day.month, day.day, sHijriAdj);
-        text(dc, 227, 105, fSmall, dateStr, GREY, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, 227, 126, fSmall, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], accent, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, 227, 186, fTime, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 109, fSmall, dateStr, GREY, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 130, fSmall, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], accent, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 189, fTime, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
         if (times == null) {
             text(dc, 227, 262, fMid, "WAITING FOR GPS", accent, Gfx.TEXT_JUSTIFY_CENTER);
             text(dc, 227, 300, fSmall, "start an activity outdoors once", GREY, Gfx.TEXT_JUSTIFY_CENTER);

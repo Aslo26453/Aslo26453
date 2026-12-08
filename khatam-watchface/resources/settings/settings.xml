@@ -1,4 +1,12 @@
 <settings>
+    <setting propertyKey="@Properties.Style" title="@Strings.zStyle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.zSt0</listEntry>
+            <listEntry value="1">@Strings.zSt1</listEntry>
+            <listEntry value="2">@Strings.zSt2</listEntry>
+            <listEntry value="3">@Strings.zSt3</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.Color" title="@Strings.s0">
         <settingConfig type="list">
             <listEntry value="0">@Strings.s1</listEntry>

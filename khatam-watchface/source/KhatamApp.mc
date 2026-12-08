@@ -10,7 +10,7 @@ class KhatamApp extends Application.AppBase {
 
     function getInitialView() {
         mView = new KhatamView();
-        return [mView];
+        return [mView, new KhatamTouch(mView)];
     }
 
     // Opened from the watch: hold the watch face, then Customize.
@@ -23,5 +23,19 @@ class KhatamApp extends Application.AppBase {
             mView.reload();
         }
         WatchUi.requestUpdate();
+    }
+}
+
+// A tap on the screen closes the prayer alert or the zikr being shown.
+class KhatamTouch extends WatchUi.WatchFaceDelegate {
+    var mView;
+
+    function initialize(view) {
+        WatchFaceDelegate.initialize();
+        mView = view;
+    }
+
+    function onPress(clickEvent) {
+        return mView.dismiss();
     }
 }

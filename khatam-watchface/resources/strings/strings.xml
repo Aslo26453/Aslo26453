@@ -99,4 +99,9 @@
     <string id="s96">Custom hours</string>
     <string id="s97">Night mode: custom start hour</string>
     <string id="s98">Night mode: custom end hour</string>
+    <string id="zStyle">Style</string>
+    <string id="zSt0">Khatam (star)</string>
+    <string id="zSt1">Mihrab (arch)</string>
+    <string id="zSt2">Ufuq (horizon)</string>
+    <string id="zSt3">Kufi (list)</string>
 </strings>

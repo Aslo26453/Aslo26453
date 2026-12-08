@@ -17,6 +17,7 @@ module KSettings {
     function group(g) {
         if (g == 0) {
             return [
+                ["Style", "Style", 0, ["Khatam (star)", "Mihrab (arch)", "Ufuq (horizon)", "Kufi (list)"]],
                 ["Color", "Colour", 0, ["Gold", "Emerald", "Sapphire", "Dusk", "Turquoise", "Pearl"]],
                 ["Ornament", "Star ornament", 1, null]
             ];

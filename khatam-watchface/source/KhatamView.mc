@@ -39,6 +39,7 @@ class KhatamView extends WatchUi.WatchFace {
     const RED_DIM = 0xB3261E;
 
     // ---- settings
+    var sStyle = 0;
     var sColor = 0; var sOrnament = true; var sSlots = [4, 7, 2, 3, 1, 5, 9, 8];
     var sMethod = 0; var sHanafi = false; var sAdj = [0, 0, 0, 0, 0]; var sHijriAdj = 0;
     var sLat = 0.0; var sLng = 0.0;
@@ -65,6 +66,7 @@ class KhatamView extends WatchUi.WatchFace {
     var nightNow = false;
 
     // ---- fonts
+    var fTimeM;
     var fTime; var fTimeThin; var fCount; var fMid; var fSlot; var fSlotM; var fSlotL; var fSmall; var fBig; var fTitle; var fItalic; var fItalicS;
     var fAr30; var fAr40; var fAr76 = null; var fPhr = null; var fLab = null; var fIcons;
 
@@ -109,6 +111,7 @@ class KhatamView extends WatchUi.WatchFace {
     function clampi(v, lo, hi) { return (v < lo) ? lo : ((v > hi) ? hi : v); }
 
     function reload() {
+        sStyle = clampi(pnum("Style", 0), 0, 3);
         sColor = clampi(pnum("Color", 0), 0, 5);
         sOrnament = pbool("Ornament", true);
         var defs = [4, 7, 2, 3, 1, 5, 9, 8];
@@ -165,6 +168,7 @@ class KhatamView extends WatchUi.WatchFace {
         var bold = ["RobotoCondensedBold", "RobotoRegular"];
         var reg = ["RobotoCondensedRegular", "RobotoRegular"];
         var ital = ["RobotoItalic", "RobotoRegular"];
+        fTimeM = vfont(88, bold);      if (fTimeM == null) { fTimeM = Gfx.FONT_NUMBER_HOT; }
         fTime = vfont(108, bold);      if (fTime == null) { fTime = Gfx.FONT_NUMBER_THAI_HOT; }
         fTimeThin = vfont(108, reg);   if (fTimeThin == null) { fTimeThin = Gfx.FONT_NUMBER_THAI_HOT; }
         fBig = vfont(66, bold);        if (fBig == null) { fBig = Gfx.FONT_NUMBER_MEDIUM; }
@@ -500,6 +504,19 @@ class KhatamView extends WatchUi.WatchFace {
     function drawMain(dc, day, dateStr, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext, nowSec) {
         var accent = THEMES[sColor][0];
         var count = THEMES[sColor][1];
+        if (slotCache == null || nowSec - slotCacheAt >= 20) {
+            slotCache = new [8];
+            for (var i = 0; i < 8; i++) { slotCache[i] = slotData(sSlots[i]); }
+            slotCacheAt = nowSec;
+        }
+        if (sStyle != 0 && times != null) {
+            var h = PrayerCalc.hijri(day.year, day.month, day.day, sHijriAdj);
+            var hs = h[2] + " " + HMONTHS[h[1] - 1];
+            if (sStyle == 1) { drawMihrab(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext); }
+            else if (sStyle == 2) { drawUfuq(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, toNext); }
+            else { drawKufi(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext); }
+            return;
+        }
 
         // soft glow behind the time
         var glow = [[150, 0.04], [112, 0.07], [74, 0.10]];
@@ -540,11 +557,6 @@ class KhatamView extends WatchUi.WatchFace {
         }
 
         // eight data slots in the star points
-        if (slotCache == null || nowSec - slotCacheAt >= 20) {
-            slotCache = new [8];
-            for (var i = 0; i < 8; i++) { slotCache[i] = slotData(sSlots[i]); }
-            slotCacheAt = nowSec;
-        }
         for (var i = 0; i < 8; i++) {
             var s = slotCache[i];
             if (s == null) { continue; }
@@ -733,5 +745,144 @@ class KhatamView extends WatchUi.WatchFace {
         if (times != null) {
             row(dc, 227, 350, [[NAMES[nextIdx], fSmall, GOLD], ["in " + left(toNext), fSmall, 0xB9C4B4]], 7);
         }
+    }
+
+    // ------------------------------------------------------------------ other styles
+
+    // Called by the touch delegate: closes the alert or zikr on screen.
+    function dismiss() {
+        if (notif == 0) { return false; }
+        endNotif();
+        WatchUi.requestUpdate();
+        return true;
+    }
+
+    function iconOf(s) { return (65 + s[2]).toChar().toString(); }
+
+    // Icon above its value, centred on x.
+    function stack(dc, x, y, s, accent) {
+        if (s == null) { return; }
+        text(dc, x, y, fIcons, iconOf(s), accent, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, x, y + 29, (s[0].length() > 4) ? fSlot : fSlotM, s[0], Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+    }
+
+    // Icon beside its value, centred on x.
+    function inline(dc, x, y, s, accent) {
+        if (s == null) { return; }
+        row(dc, x, y, [[iconOf(s), fIcons, accent], [s[0], fSlotM, Gfx.COLOR_WHITE]], 6);
+    }
+
+    function dayAngle(nowMin) {
+        return (((nowMin - times[0]) % 1440 + 1440) % 1440) / 4.0;
+    }
+
+    function bar(dc, x, y, w, nowMin, nextAt, prevAt, color) {
+        dc.setColor(0x2A2E33, Gfx.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(p(x), p(y), p(w), p(4), p(2));
+        var span = nextAt - prevAt;
+        if (span > 0) {
+            dc.setColor(color, Gfx.COLOR_TRANSPARENT);
+            dc.fillRoundedRectangle(p(x), p(y), p(w) * clampi(nowMin - prevAt, 0, span) / span, p(4), p(2));
+        }
+    }
+
+    // Mihrab: the time stands inside a pointed arch, data on both sides.
+    function drawMihrab(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext) {
+        arc(dc, 218, 0, 360, 2, 0x1C2125);
+        arc(dc, 218, 0, dayAngle(nowMin), 4, accent);
+        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        for (var i = 0; i < 5; i++) {
+            var a = Math.toRadians((times[i] - times[0]) / 4.0);
+            dc.fillCircle(cx + (p(218) * Math.sin(a)).toNumber(), cy - (p(218) * Math.cos(a)).toNumber(), p(4));
+        }
+        var px = [117, 117, 125, 145, 172, 201, 227, 253, 282, 309, 329, 337, 337];
+        var py = [330, 170, 138, 112, 92, 75, 60, 75, 92, 112, 138, 170, 330];
+        var pts = new [13];
+        for (var i = 0; i < 13; i++) { pts[i] = [p(px[i]), p(py[i])]; }
+        dc.setColor(dim(accent, 0.08), Gfx.COLOR_TRANSPARENT);
+        dc.fillPolygon(pts);
+        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        dc.setPenWidth(p(2));
+        for (var i = 0; i < 12; i++) { dc.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
+        dc.drawLine(p(98), p(330), p(356), p(330));
+
+        text(dc, 227, 116, fAr40, arName(nextIdx), accent, Gfx.TEXT_JUSTIFY_CENTER);
+        row(dc, 227, 156, [[NAMES[nextIdx], fSlot, accent], [hhmm(nextAt), fSlot, Gfx.COLOR_WHITE]], 8);
+        text(dc, 227, 214, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+        row(dc, 227, 280, [["in", fSmall, GREY], [left(toNext), fCount, count]], 6);
+        bar(dc, 152, 308, 150, nowMin, nextAt, prevAt, count);
+
+        stack(dc, 70, 176, slotCache[7], accent);
+        stack(dc, 70, 250, slotCache[5], accent);
+        stack(dc, 384, 176, slotCache[1], accent);
+        stack(dc, 384, 250, slotCache[3], accent);
+        row(dc, 227, 352, [[dateStr, fSmall, GREY], [hs, fSmall, accent]], 10);
+        inline(dc, 227, 384, slotCache[4], accent);
+    }
+
+    // Ufuq: the sun travels over the horizon, prayers sit on its path.
+    function drawUfuq(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, toNext) {
+        var hy = p(250); var r = p(190);
+        var span = times[4] - times[0];
+        dc.setColor(0x3A4566, Gfx.COLOR_TRANSPARENT);
+        dc.setPenWidth(p(2));
+        dc.drawArc(cx, hy, r, Gfx.ARC_CLOCKWISE, 180, 0);
+        dc.drawLine(p(22), hy, p(432), hy);
+        var f = (span > 0) ? (nowMin - times[0]).toFloat() / span : -1.0;
+        if (f > 0.0 && f <= 1.0) {
+            dc.setColor(0xFFD27A, Gfx.COLOR_TRANSPARENT);
+            dc.setPenWidth(p(4));
+            if (f > 0.01) { dc.drawArc(cx, hy, r, Gfx.ARC_CLOCKWISE, 180, 180 - 180 * f); }
+        }
+        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        for (var i = 0; i < 5; i++) {
+            var a = (span > 0) ? Math.PI * (times[i] - times[0]) / span : 0.0;
+            dc.fillCircle(cx - (r * Math.cos(a)).toNumber(), hy - (r * Math.sin(a)).toNumber(), p(5));
+        }
+        if (f > 0.0 && f <= 1.0) {
+            var a = Math.PI * f;
+            dc.setColor(0xFFE9A8, Gfx.COLOR_TRANSPARENT);
+            dc.fillCircle(cx - (r * Math.cos(a)).toNumber(), hy - (r * Math.sin(a)).toNumber(), p(10));
+        }
+
+        text(dc, 227, 92, fSmall, dateStr, GREY, Gfx.TEXT_JUSTIFY_CENTER);
+        row(dc, 227, 126, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
+        text(dc, 227, 194, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+        row(dc, 227, 282, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
+        var ids = [6, 4, 2];
+        for (var i = 0; i < 3; i++) {
+            var x = 227 + (i - 1) * 106;
+            dc.setColor(0x2B3550, Gfx.COLOR_TRANSPARENT);
+            dc.setPenWidth(p(2));
+            dc.drawRoundedRectangle(p(x - 49), p(314), p(98), p(44), p(22));
+            inline(dc, x, 336, slotCache[ids[i]], accent);
+        }
+        text(dc, 227, 384, fSmall, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
+    }
+
+    // Kufi: stacked time on the left, the five prayers listed on the right.
+    function drawKufi(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext) {
+        arc(dc, 219, 0, 360, 5, 0x1F2327);
+        var span = nextAt - prevAt;
+        if (span > 0) { arc(dc, 219, 0, 360.0 * clampi(toNext, 0, span) / span, 5, count); }
+        row(dc, 227, 54, [[dateStr, fSmall, GREY], [hs, fSmall, accent]], 10);
+        text(dc, 204, 142, fTime, timeStr.substring(0, 2), Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_RIGHT);
+        text(dc, 204, 238, fTime, timeStr.substring(3, 5), accent, Gfx.TEXT_JUSTIFY_RIGHT);
+        for (var i = 0; i < 5; i++) {
+            var y = 113 + i * 38;
+            var c = Gfx.COLOR_WHITE;
+            if (i == nextIdx) {
+                dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+                dc.fillRoundedRectangle(p(226), p(y - 17), p(166), p(34), p(8));
+                c = Gfx.COLOR_BLACK;
+            } else if (times[i] <= nowMin) {
+                c = 0x6B7178;
+            }
+            text(dc, 236, y, fSlot, hhmm(times[i]), c, Gfx.TEXT_JUSTIFY_LEFT);
+            text(dc, 382, y, fAr30, arName(i), c, Gfx.TEXT_JUSTIFY_RIGHT);
+        }
+        row(dc, 227, 316, [[NAMES[nextIdx], fSlot, Gfx.COLOR_WHITE], ["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
+        var ids = [6, 4, 2];
+        for (var i = 0; i < 3; i++) { inline(dc, 227 + (i - 1) * 92, 364, slotCache[ids[i]], accent); }
     }
 }

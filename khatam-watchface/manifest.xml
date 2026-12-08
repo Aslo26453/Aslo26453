@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="f6cae95e8aa4470eb201deb8dd47784c" type="watchface" name="@Strings.AppName" entry="KhatamApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.0.0">
+        <iq:products>
+            <iq:product id="fenix847mm" />
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Positioning" />
+            <iq:uses-permission id="SensorHistory" />
+            <iq:uses-permission id="UserProfile" />
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels />
+    </iq:application>
+</iq:manifest>

@@ -13,6 +13,11 @@ class KhatamApp extends Application.AppBase {
         return [mView];
     }
 
+    // Opened from the watch: hold the watch face, then Customize.
+    function getSettingsView() {
+        return [new KGroupsMenu(), new KGroupsDelegate()];
+    }
+
     function onSettingsChanged() {
         if (mView != null) {
             mView.reload();

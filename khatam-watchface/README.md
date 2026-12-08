@@ -25,8 +25,8 @@ Il **n'a pas encore été exécuté** dans le simulateur ni sur une montre : le 
 2. Copier `dist/khatam.prg` dans le dossier `GARMIN/APPS` de la montre.
 3. Débrancher, puis choisir le cadran « Khatam Prayer » sur la montre.
 
-Installé de cette façon, le cadran utilise les réglages par défaut : l'application Connect IQ du téléphone
-n'affiche les réglages que pour les cadrans installés depuis le store (une publication en version bêta privée suffit).
+Tous les réglages se font **sur la montre** : maintenir le cadran appuyé, puis ouvrir la personnalisation du cadran.
+L'application Connect IQ du téléphone n'affiche les réglages que pour les cadrans installés depuis le store.
 
 ## Compiler
 

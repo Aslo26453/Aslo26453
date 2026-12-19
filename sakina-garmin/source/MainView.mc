@@ -285,7 +285,7 @@ class MainView extends WatchUi.View {
         if (m.vo2Bike != null) { vo2 += " / " + m.vo2Bike; }
         UI.row(dc, y, "VO2max", vo2, 0x55FF55);
         y += step;
-        UI.row(dc, y, "VFC (HRV)", (m.garminHrv != null) ? m.garminHrv + " ms" : "--", UI.WHITE);
+        UI.row(dc, y, "Dénivelé +", (m.metersUp != null) ? m.metersUp.toNumber() + " m" : "--", UI.WHITE);
         y += step;
         UI.row(dc, y, "Intensité jour", (m.imDay != null) ? m.imDay + " min" : "--", UI.WHITE);
         y += step;

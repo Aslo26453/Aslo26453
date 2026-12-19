@@ -2,8 +2,8 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-// Liste complète : toutes les mesures lues par Sakina, puis toutes les valeurs
-// que la montre publie (complications Garmin). HAUT/BAS pour défiler.
+// Liste complète : toutes les mesures que Garmin donne à une application.
+// HAUT/BAS pour défiler.
 class AllDataView extends WatchUi.View {
     private var _rows;
     private var _top = 0;
@@ -28,7 +28,6 @@ class AllDataView extends WatchUi.View {
         add(r, "FC repos moy. 7 j", m.restHrAvg, "bpm");
         add(r, "FC nuit moy.", m.hrNight, "bpm");
         add(r, "FC nuit min", m.hrNightMin, "bpm");
-        add(r, "VFC (HRV)", m.garminHrv, "ms");
         add(r, "Body Battery", m.bbNow, "");
         add(r, "BB min nuit", m.bbNightMin, "");
         add(r, "BB au réveil", m.bbWake, "");
@@ -96,7 +95,6 @@ class AllDataView extends WatchUi.View {
             UI.row(dc, y, _rows[i][0], _rows[i][1], UI.WHITE);
             y += step;
         }
-        UI.text(dc, dc.getWidth() / 2, h * 0.92, Graphics.FONT_XTINY, UI.DKGRAY, "» = publié par la montre", UI.CENTER);
     }
 }
 

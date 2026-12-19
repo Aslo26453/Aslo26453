@@ -273,43 +273,13 @@ class HealthModel {
         steps7 = (n > 0) ? sum / n : null;
     }
 
-    // Lit toutes les valeurs que la montre publie (API Complications, firmware récent).
-    // Sert aussi à récupérer le vrai score de sommeil et la VFC quand Garmin les publie.
+    // Les complications (score de sommeil Garmin, VFC...) ne sont lisibles que par
+    // un cadran de montre : Garmin refuse cette permission à une application.
+    // Ces valeurs restent vides et Sakina utilise son estimation du sommeil.
     private function readComplications() as Void {
         complications = [];
         garminSleep = null;
         garminHrv = null;
-        if (!(Toybox has :Complications) || !(Complications has :getComplications)) {
-            return;
-        }
-        try {
-            var it = Complications.getComplications();
-            var c = (it != null) ? it.next() : null;
-            while (c != null) {
-                var label = (c.longLabel != null) ? c.longLabel : c.shortLabel;
-                var v = c.value;
-                if (label != null && v != null) {
-                    var vs = (v instanceof Float || v instanceof Double) ? v.format("%.1f") : v.toString();
-                    if (c.unit != null) {
-                        vs += " " + c.unit.toString();
-                    }
-                    complications.add([label, vs]);
-
-                    var low = label.toLower();
-                    var isNum = (v instanceof Number) || (v instanceof Float) || (v instanceof Double) || (v instanceof Long);
-                    if (isNum && garminSleep == null && v >= 0 && v <= 100
-                        && (low.find("sleep") != null || low.find("sommeil") != null || low.find("نوم") != null)) {
-                        garminSleep = v.toNumber();
-                    }
-                    if (isNum && garminHrv == null
-                        && (low.find("hrv") != null || low.find("vfc") != null)) {
-                        garminHrv = v.toNumber();
-                    }
-                }
-                c = it.next();
-            }
-        } catch (e) {
-        }
     }
 
     // Fenêtre de nuit : coucher (profil) -> réveil (profil), ou -> maintenant si en cours.

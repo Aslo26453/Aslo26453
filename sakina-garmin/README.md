@@ -25,18 +25,18 @@ conseils liés à la page affichée. RETOUR quitte l'application.
 | **Sommeil** | Score de la nuit, recharge Body Battery, FC nocturne (moyenne et minimum), stress nocturne, fenêtre de sommeil, **coucher idéal** calculé à partir d'Isha, de Fajr et de ton objectif de sommeil |
 | **Coeur & stress** | FC actuelle, FC de repos comparée à ta moyenne sur 7 jours, Body Battery, stress, SpO2, respiration |
 | **Activité** | Pas et objectif, minutes intensives de la semaine (comparées au prorata du jour), calories, étages, distance, temps de récupération |
-| **Plus de données** | VO2max (course / vélo), VFC (HRV) si la montre la publie, minutes intensives du jour, pas moyens sur 7 jours, température, pression, altitude. **START** ouvre la liste **Toutes les données** |
+| **Plus de données** | VO2max (course / vélo), dénivelé positif, minutes intensives du jour, pas moyens sur 7 jours, température, pression, altitude. **START** ouvre la liste **Toutes les données** |
 | **Prières** | Les 5 prières et le Shourouq, le **milieu de la nuit** (fin du temps conseillé pour Isha) et le **début du dernier tiers** (qiyam) |
 | **Conseils** | Les conseils du jour, triés selon tes données (en arabe, de droite à gauche) |
 
 ### Toutes les données
 Depuis la page *Plus de données*, START ouvre une liste défilante (HAUT/BAS) de
 **tout ce que la montre donne à une application** : une quarantaine de valeurs
-lues directement (activité, profil, capteurs, historiques), puis **chaque
-valeur publiée par la montre** sous forme de « complication », marquée `»`.
-Selon le firmware, on y trouve par exemple le score de sommeil Garmin, la VFC,
-l'état d'entraînement, l'acclimatation, les calories actives, etc. Sakina ne
-choisit pas : elle affiche tout ce que la montre publie.
+(activité, profil, capteurs, historiques).
+
+> Garmin réserve aux **cadrans de montre** la lecture des « complications »
+> (score de sommeil Garmin, VFC, état d'entraînement...). Une application comme
+> Sakina n'y a pas accès : le compilateur refuse cette permission.
 
 Chaque conseil comporte deux écrans : le **constat santé** (avec tes chiffres),
 puis la **Sunnah** et sa référence (Bukhari, Muslim, Abu Dawud, Tirmidhi, ou
@@ -78,9 +78,8 @@ bienfaits.
 ## Le sommeil : ce que la montre permet vraiment
 
 Garmin **ne donne pas accès aux phases de sommeil** (profond, léger, paradoxal)
-aux applications Connect IQ. Le **score de sommeil Garmin** n'est lisible que si
-le firmware le publie en complication : dans ce cas, Sakina l'utilise tel quel
-(la page Sommeil affiche « score Garmin »). Sinon, Sakina **estime** la nuit à partir de ce qu'elle peut lire, sur la
+aux applications Connect IQ, ni à son **score de sommeil** (réservé aux cadrans).
+Sakina **estime** donc la nuit à partir de ce qu'elle peut lire, sur la
 fenêtre « heure de coucher → heure de réveil » de ton profil utilisateur
 (Garmin Connect > Profil > Heures de sommeil) :
 
@@ -178,7 +177,7 @@ source/
   AdviceText.mc    textes des conseils en arabe et en français, avec références
   MainView.mc      tableau de bord (7 pages) et navigation
   AdviceView.mc    lecture des conseils (santé puis Sunnah)
-  AllDataView.mc   liste de toutes les données, complications comprises
+  AllDataView.mc   liste de toutes les données
   ArabicArt.mc     images Amiri des textes arabes (généré par tools/arabic_art.py)
   Glance.mc        aperçu dans la liste des widgets
   UI.mc            anneaux, lignes, retour à la ligne adapté à l'écran rond

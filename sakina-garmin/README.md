@@ -8,7 +8,9 @@ verset, avec sa référence. **Les conseils sont en arabe** par défaut
 
 ![Aperçu des écrans](docs/apercu.png)
 
-![Conseils en arabe et page des données](docs/apercu-arabe.png)
+![Conseils en arabe avec la police Amiri](docs/apercu-amiri.png)
+
+![Page des données](docs/apercu-arabe.png)
 
 *(maquettes aux proportions de l'écran 280×280 ; le rendu réel utilise les polices Garmin)*
 
@@ -106,10 +108,12 @@ Sakina > Réglages.
 - **Objectif de sommeil** : 5 à 10 h.
 - **Position manuelle** : latitude et longitude, si tu ne veux pas utiliser le GPS.
 
-> **Police arabe.** L'affichage de l'arabe dépend des polices de la montre.
-> Si des carrés apparaissent à la place des lettres, mets la langue de la
-> montre en arabe (les polices arabes sont alors chargées) ou choisis le
-> français dans les réglages de Sakina.
+> **Police arabe.** Les titres, hadiths, références et libellés sont dessinés
+> avec la police **Amiri** (naskh classique), intégrée à l'application sous
+> forme d'images : ils s'affichent de la même façon sur toutes les montres.
+> Seul le conseil santé, qui contient tes valeurs du jour, utilise la police
+> de la montre. Si des carrés y apparaissent, mets la montre en arabe ou
+> choisis le français dans les réglages de Sakina.
 
 Sans position manuelle, Sakina prend la position de la dernière activité,
 puis le GPS, puis la météo, et garde la dernière position connue.
@@ -127,6 +131,18 @@ aux savants**. Pour approfondir les adab du sommeil et de la santé :
 Les horaires de prière sont calculés par la montre (précision d'environ 1 à 2 min).
 En cas de doute, suis le calendrier de ta mosquée.
 
+## Police Amiri
+
+Les images des textes arabes sont générées par `tools/arabic_art.py`
+(Python 3 avec Pillow et libraqm) à partir de `source/AdviceText.mc`. Relance-le
+après avoir modifié un texte arabe :
+```bash
+python3 tools/arabic_art.py        # écran 280 px (Fenix 8 51 mm)
+python3 tools/arabic_art.py 260    # autre diamètre d'écran
+```
+Amiri est de Khaled Hosny, sous licence SIL Open Font License 1.1
+(`tools/fonts/OFL.txt`).
+
 ## Avertissement
 Sakina donne des **indications** tirées des capteurs. Ce n'est ni un avis
 médical, ni une fatwa. Pour ta santé, consulte un médecin. Pour ta religion,
@@ -143,8 +159,10 @@ source/
   MainView.mc      tableau de bord (7 pages) et navigation
   AdviceView.mc    lecture des conseils (santé puis Sunnah)
   AllDataView.mc   liste de toutes les données, complications comprises
+  ArabicArt.mc     images Amiri des textes arabes (généré par tools/arabic_art.py)
   Glance.mc        aperçu dans la liste des widgets
   UI.mc            anneaux, lignes, retour à la ligne adapté à l'écran rond
   Loc.mc, Cfg.mc   position et réglages
-resources/         textes, réglages, icône
+resources/         textes, réglages, icône, images des textes arabes
+tools/             générateur des images arabes et police Amiri
 ```

@@ -311,9 +311,11 @@ class MainView extends WatchUi.View {
 
         var list = Advice.build(model, pt, null);
         var rtl = Advice.isArabic();
-        var n = (list.size() < 4) ? list.size() : 4;
-        var step = h * 0.13;
-        var y = h * 0.29;
+        // Arabe (police Amiri, plus haute) : 3 conseils plus espacés au lieu de 4.
+        var maxN = rtl ? 3 : 4;
+        var n = (list.size() < maxN) ? list.size() : maxN;
+        var step = rtl ? h * 0.17 : h * 0.13;
+        var y = rtl ? h * 0.31 : h * 0.29;
         for (var i = 0; i < n; i++) {
             var a = list[i];
             var hc = UI.halfChord(dc, y, dc.getFontHeight(Graphics.FONT_TINY)) - 18;
@@ -326,8 +328,20 @@ class MainView extends WatchUi.View {
             var just = rtl ? UI.RIGHT : UI.LEFT;
             dc.setColor(Advice.CAT_COLORS[a[0]], Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(dotX, y, 4);
-            UI.text(dc, tx, y - h * 0.025, tf, UI.WHITE, a[1], just);
-            UI.text(dc, tx, y + h * 0.035, Graphics.FONT_XTINY, Advice.CAT_COLORS[a[0]], Advice.catName(a[0]), just);
+            // Arabe : titre et catégorie en police Amiri, alignés à droite.
+            var ids = rtl ? ArabicArt.ids(a[5]) : null;
+            var tImg = (ids != null) ? ArabicArt.load(ids[1]) : null;
+            var cImg = rtl ? ArabicArt.load(ArabicArt.cat(a[0])) : null;
+            if (tImg != null) {
+                dc.drawBitmap(tx - tImg.getWidth(), y - h * 0.035 - tImg.getHeight() / 2, tImg);
+            } else {
+                UI.text(dc, tx, y - h * 0.025, tf, UI.WHITE, a[1], just);
+            }
+            if (cImg != null) {
+                dc.drawBitmap(tx - cImg.getWidth(), y + h * 0.05 - cImg.getHeight() / 2, cImg);
+            } else {
+                UI.text(dc, tx, y + h * 0.035, Graphics.FONT_XTINY, Advice.CAT_COLORS[a[0]], Advice.catName(a[0]), just);
+            }
             y += step;
         }
         UI.text(dc, cx, h * 0.86, Graphics.FONT_XTINY, UI.GRAY, "START : lire les conseils", UI.CENTER);

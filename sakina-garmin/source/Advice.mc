@@ -2,7 +2,7 @@ import Toybox.Lang;
 
 // Moteur de conseils : choisit les conseils selon les données, puis les traduit
 // (arabe par défaut, français en option dans les réglages).
-// Chaque conseil renvoyé = [catégorie, titre, conseil santé, texte Sunnah, référence].
+// Chaque conseil renvoyé = [catégorie, titre, conseil santé, texte Sunnah, référence, clé].
 module Advice {
     enum {
         CAT_SLEEP,
@@ -141,7 +141,7 @@ module Advice {
             var t = tbl[list[i][1]];
             if (t != null) {
                 var a = list[i][2];
-                out.add([list[i][0], fill(t[0], a), fill(t[1], a), fill(t[2], a), t[3]]);
+                out.add([list[i][0], fill(t[0], a), fill(t[1], a), fill(t[2], a), t[3], list[i][1]]);
             }
         }
         return out;

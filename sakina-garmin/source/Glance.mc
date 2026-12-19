@@ -1,0 +1,50 @@
+import Toybox.Graphics;
+import Toybox.Lang;
+import Toybox.SensorHistory;
+import Toybox.WatchUi;
+
+// Aperçu (glance) dans la liste des widgets : énergie, stress, prochaine prière.
+(:glance)
+class SakinaGlanceView extends WatchUi.GlanceView {
+    function initialize() {
+        GlanceView.initialize();
+    }
+
+    function latest(kind as Symbol) {
+        if (!(Toybox has :SensorHistory)) {
+            return null;
+        }
+        var it = null;
+        if (kind == :bb && (SensorHistory has :getBodyBatteryHistory)) {
+            it = SensorHistory.getBodyBatteryHistory({ :period => 1 });
+        } else if (kind == :stress && (SensorHistory has :getStressHistory)) {
+            it = SensorHistory.getStressHistory({ :period => 1 });
+        }
+        if (it == null) {
+            return null;
+        }
+        var s = it.next();
+        return (s != null && s.data != null && s.data >= 0) ? s.data.toNumber() : null;
+    }
+
+    function onUpdate(dc as Graphics.Dc) as Void {
+        var h = dc.getHeight();
+        var just = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var bb = latest(:bb);
+        var st = latest(:stress);
+
+        dc.setColor(0xFFAA00, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(0, h * 0.18, Graphics.FONT_XTINY, "SAKINA", just);
+
+        dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
+        var line = "Énergie " + ((bb != null) ? bb.toString() : "--") + "  Stress " + ((st != null) ? st.toString() : "--");
+        dc.drawText(0, h * 0.50, Graphics.FONT_TINY, line, just);
+
+        var pt = Prayer.compute(Loc.get());
+        var ni = Prayer.nextIndex(pt);
+        if (ni >= 0) {
+            dc.setColor(0x00AAAA, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(0, h * 0.82, Graphics.FONT_XTINY, Prayer.NAMES[ni] + " " + Prayer.fmt(pt[ni]), just);
+        }
+    }
+}

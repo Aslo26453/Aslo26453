@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!-- Sakina : tableau de bord santé + conseils de la Sunnah. -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="f88c56bfbac54a7f9bfbff62f8bde958"
+                    type="watch-app"
+                    name="@Strings.AppName"
+                    entry="SakinaApp"
+                    launcherIcon="@Drawables.LauncherIcon"
+                    minApiLevel="3.4.0">
+        <iq:products>
+            <!-- Fenix 8 Solar 51 mm. Ajoute d'autres montres via VS Code :
+                 "Monkey C: Edit Products". -->
+            <iq:product id="fenix8solar51mm"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="SensorHistory"/>
+            <iq:uses-permission id="UserProfile"/>
+            <iq:uses-permission id="Positioning"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>fre</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

@@ -1,0 +1,30 @@
+<settings>
+    <setting propertyKey="@Properties.calcMethod" title="@Strings.SetMethod">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.M0</listEntry>
+            <listEntry value="1">@Strings.M1</listEntry>
+            <listEntry value="2">@Strings.M2</listEntry>
+            <listEntry value="3">@Strings.M3</listEntry>
+            <listEntry value="4">@Strings.M4</listEntry>
+            <listEntry value="5">@Strings.M5</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.asrMethod" title="@Strings.SetAsr">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.Asr0</listEntry>
+            <listEntry value="1">@Strings.Asr1</listEntry>
+        </settingConfig>
+    </setting>
+    <setting propertyKey="@Properties.sleepGoal" title="@Strings.SetSleepGoal">
+        <settingConfig type="numeric" min="5" max="10"/>
+    </setting>
+    <setting propertyKey="@Properties.manualLocation" title="@Strings.SetManual">
+        <settingConfig type="boolean"/>
+    </setting>
+    <setting propertyKey="@Properties.latitude" title="@Strings.SetLat">
+        <settingConfig type="numeric" min="-90" max="90"/>
+    </setting>
+    <setting propertyKey="@Properties.longitude" title="@Strings.SetLon">
+        <settingConfig type="numeric" min="-180" max="180"/>
+    </setting>
+</settings>

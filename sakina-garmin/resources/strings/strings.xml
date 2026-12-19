@@ -1,0 +1,20 @@
+<strings>
+    <string id="AppName">Sakina</string>
+
+    <string id="SetMethod">Méthode de calcul des prières</string>
+    <string id="M0">Ligue Islamique Mondiale (18° / 17°)</string>
+    <string id="M1">Umm al-Qura (18,5° / Isha +90 min)</string>
+    <string id="M2">UOIF France (12° / 12°)</string>
+    <string id="M3">Maroc (19° / 17°)</string>
+    <string id="M4">Égypte (19,5° / 17,5°)</string>
+    <string id="M5">ISNA Amérique du Nord (15° / 15°)</string>
+
+    <string id="SetAsr">Calcul de Asr</string>
+    <string id="Asr0">Majorité des savants (ombre = 1x)</string>
+    <string id="Asr1">Hanafite (ombre = 2x)</string>
+
+    <string id="SetSleepGoal">Objectif de sommeil (heures)</string>
+    <string id="SetManual">Utiliser une position manuelle</string>
+    <string id="SetLat">Latitude (ex : 36.75)</string>
+    <string id="SetLon">Longitude (ex : 3.06)</string>
+</strings>

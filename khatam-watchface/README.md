@@ -11,7 +11,7 @@ Cadran Connect IQ centré sur les heures de prière, construit autour d'une éto
 - **Alertes de prière** (visuelles) : écran dédié X minutes avant et à l'heure de la prière.
 - **Azkar** (visuels) : 26 textes (zikr, ayah, dua, hadith), tirés au hasard ou à la suite, à la fréquence choisie.
 - **Quatre styles dans le même cadran** : Khatam (étoile), Mihrab (arche), Ufuq (horizon), Kufi (liste), au choix dans le menu.
-- **Un toucher sur l'écran** ferme l'alerte ou le zikr affiché.
+- **Alertes et azkar** : ils disparaissent d'eux-mêmes après la durée choisie (5 à 20 s) ; un **appui long** sur l'écran les ferme tout de suite. Garmin ne transmet pas le toucher simple ni le glissement à un cadran.
 - **Position automatique** : le cadran prend la position la plus récente entre le dernier point GPS de la montre et la position envoyée par le téléphone avec la météo. Dès que tu t'es déplacé d'environ 2 km, ou que le fuseau horaire change, les horaires sont recalculés.
 - Les heures de prière sont calculées sur la montre à partir de sa dernière position connue (14 méthodes de calcul ; par défaut la méthode algérienne du ministère des Affaires religieuses, Fajr 18° et Isha 17°).
 

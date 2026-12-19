@@ -10,6 +10,7 @@ using Toybox.Position;
 using Toybox.SensorHistory;
 using Toybox.System as Sys;
 using Toybox.Time;
+using Toybox.Timer;
 using Toybox.Time.Gregorian;
 using Toybox.WatchUi;
 using Toybox.Weather;
@@ -65,6 +66,7 @@ class KhatamView extends WatchUi.WatchFace {
     var lat = null; var lng = null; var lastLocate = -100;
     var slotCache = null; var slotCacheAt = -100;
     var nightNow = false;
+    var notifTimer = null;
 
     // ---- fonts
     var fTimeM;
@@ -204,6 +206,24 @@ class KhatamView extends WatchUi.WatchFace {
         notif = 0;
         azBitmap = null;
         azText = null;
+        if (notifTimer != null) { notifTimer.stop(); }
+    }
+
+    // Closes the alert or zikr when its display time is up, even if the watch does not redraw
+    // the face by itself before the next minute.
+    function onNotifTimeout() {
+        endNotif();
+        WatchUi.requestUpdate();
+    }
+
+    function startNotifTimer() {
+        try {
+            if (notifTimer == null) { notifTimer = new Timer.Timer(); }
+            notifTimer.stop();
+            notifTimer.start(method(:onNotifTimeout), sNotifSecs * 1000, false);
+        } catch (e) {
+            notifTimer = null;
+        }
     }
 
     // ------------------------------------------------------------------ helpers
@@ -507,6 +527,7 @@ class KhatamView extends WatchUi.WatchFace {
             if (notif == 0 && lastEvalMin != nowMin) {
                 lastEvalMin = nowMin;
                 evaluateNotif(nowSec, nowMin, dayKey, night, nextIdx, toNext, curIdx, sinceCur);
+                if (notif != 0) { startNotifTimer(); }
             }
         }
 

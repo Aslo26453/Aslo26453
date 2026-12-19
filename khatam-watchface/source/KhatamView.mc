@@ -3,6 +3,7 @@ using Toybox.ActivityMonitor;
 using Toybox.Application;
 using Toybox.Application.Properties;
 using Toybox.Application.Storage;
+using Toybox.Complications;
 using Toybox.Graphics as Gfx;
 using Toybox.Lang;
 using Toybox.Math;
@@ -29,8 +30,8 @@ class KhatamView extends WatchUi.WatchFace {
     const THEMES = [[0xE9C46A, 0x5CE1E6], [0x3DDC97, 0xFFC857], [0x7AA5FF, 0xFFB86B],
                     [0xFF9A62, 0x7FE0D0], [0x2EC4D6, 0xFFD166], [0xE8E6E1, 0xFF8A65]];
     const SKY = [0xF6B26B, 0xFFD966, 0xF4845F, 0xC9589B, 0x5B70D6];
-    const SLOT_X = [227.0, 347.0, 397.0, 347.0, 227.0, 107.0, 57.0, 107.0];
-    const SLOT_Y = [57.0, 107.0, 227.0, 347.0, 397.0, 347.0, 227.0, 107.0];
+    const SLOT_X = [227.0, 347.2, 397.0, 347.2, 227.0, 106.8, 57.0, 106.8];
+    const SLOT_Y = [57.0, 106.8, 227.0, 347.2, 397.0, 347.2, 227.0, 106.8];
     const ALERT_MINS = [5, 10, 15, 20, 30];
     const NOTIF_SECS = [5, 10, 15, 20];
     const AZKAR_MINS = [30, 60, 120, 180];
@@ -70,6 +71,7 @@ class KhatamView extends WatchUi.WatchFace {
 
     // ---- fonts
     var fTimeM;
+    var fCountQ; var hits = [];
     var fTime; var fTimeThin; var fCount; var fMid; var fSlot; var fSlotM; var fSlotL; var fSmall; var fBig; var fTitle; var fItalic; var fItalicS;
     var fAr30; var fAr40; var fAr76 = null; var fPhr = null; var fLab = null; var fIcons;
 
@@ -176,11 +178,12 @@ class KhatamView extends WatchUi.WatchFace {
         fTimeThin = vfont(108, reg);   if (fTimeThin == null) { fTimeThin = Gfx.FONT_NUMBER_THAI_HOT; }
         fBig = vfont(66, bold);        if (fBig == null) { fBig = Gfx.FONT_NUMBER_MEDIUM; }
         fTitle = vfont(44, bold);      if (fTitle == null) { fTitle = Gfx.FONT_LARGE; }
-        fCount = vfont(38, bold);      if (fCount == null) { fCount = Gfx.FONT_LARGE; }
+        fCount = vfont(46, bold);      if (fCount == null) { fCount = Gfx.FONT_LARGE; }
+        fCountQ = vfont(40, bold);     if (fCountQ == null) { fCountQ = Gfx.FONT_LARGE; }
         fMid = vfont(25, bold);        if (fMid == null) { fMid = Gfx.FONT_SMALL; }
-        fSlot = vfont(23, bold);       if (fSlot == null) { fSlot = Gfx.FONT_TINY; }
-        fSlotM = vfont(27, bold);      if (fSlotM == null) { fSlotM = Gfx.FONT_TINY; }
-        fSlotL = vfont(32, bold);      if (fSlotL == null) { fSlotL = Gfx.FONT_SMALL; }
+        fSlot = vfont(27, bold);       if (fSlot == null) { fSlot = Gfx.FONT_TINY; }
+        fSlotM = vfont(32, bold);      if (fSlotM == null) { fSlotM = Gfx.FONT_TINY; }
+        fSlotL = vfont(38, bold);      if (fSlotL == null) { fSlotL = Gfx.FONT_SMALL; }
         fSmall = vfont(19, reg);       if (fSmall == null) { fSmall = Gfx.FONT_XTINY; }
         fItalic = vfont(22, ital);     if (fItalic == null) { fItalic = Gfx.FONT_TINY; }
         fItalicS = vfont(18, ital);    if (fItalicS == null) { fItalicS = Gfx.FONT_XTINY; }
@@ -497,6 +500,7 @@ class KhatamView extends WatchUi.WatchFace {
 
     function onUpdate(dc) {
         var clock = Sys.getClockTime();
+        hits = [];
         var now = Time.now();
         var nowSec = now.value();
         var nowMin = clock.hour * 60 + clock.min;
@@ -553,6 +557,7 @@ class KhatamView extends WatchUi.WatchFace {
     }
 
     function drawMain(dc, day, dateStr, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext, nowSec) {
+        hits = [];
         var accent = THEMES[sColor][0];
         var count = THEMES[sColor][1];
         if (slotCache == null || nowSec - slotCacheAt >= 20) {
@@ -613,20 +618,21 @@ class KhatamView extends WatchUi.WatchFace {
             if (s == null) { continue; }
             var x = p(SLOT_X[i]); var y = p(SLOT_Y[i]);
             dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
-            dc.fillCircle(x, y, p(36));
+            hits.add([x, y, p(44), sSlots[i]]);
+            dc.fillCircle(x, y, p(42));
             dc.setPenWidth(p(4));
             dc.setColor(dim(accent, 0.4), Gfx.COLOR_TRANSPARENT);
-            dc.drawArc(x, y, p(33), Gfx.ARC_CLOCKWISE, 225, 315);
+            dc.drawArc(x, y, p(39), Gfx.ARC_CLOCKWISE, 225, 315);
             if (s[1] > 0) {
                 dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-                dc.drawArc(x, y, p(33), Gfx.ARC_CLOCKWISE, 225, norm(225 - 270 * s[1] / 100.0));
+                dc.drawArc(x, y, p(39), Gfx.ARC_CLOCKWISE, 225, norm(225 - 270 * s[1] / 100.0));
             }
             var n = s[0].length();
             var vf = (n <= 3) ? fSlotL : ((n == 4) ? fSlotM : fSlot);
             dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(x, y - p(6), vf, s[0], Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(x, y - p(8), vf, s[0], Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
             dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-            dc.drawText(x, y + p(21), fIcons, (65 + s[2]).toChar().toString(), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+            dc.drawText(x, y + p(23), fIcons, (65 + s[2]).toChar().toString(), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
         }
 
         // centre
@@ -640,14 +646,14 @@ class KhatamView extends WatchUi.WatchFace {
             return;
         }
         row(dc, 227, 258, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
-        row(dc, 227, 304, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
+        row(dc, 227, 299, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
         dc.setColor(0x2A2E33, Gfx.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(p(157), p(332), p(140), p(4), p(2));
+        dc.fillRoundedRectangle(p(157), p(336), p(140), p(4), p(2));
         var span = nextAt - prevAt;
         if (span > 0) {
             var w = p(140) * clampi(nowMin - prevAt, 0, span) / span;
             dc.setColor(count, Gfx.COLOR_TRANSPARENT);
-            dc.fillRoundedRectangle(p(157), p(332), w, p(4), p(2));
+            dc.fillRoundedRectangle(p(157), p(336), w, p(4), p(2));
         }
     }
 
@@ -684,7 +690,7 @@ class KhatamView extends WatchUi.WatchFace {
         text(dc, x, 164 + y, aod ? fTimeThin : fTime, timeStr, main, Gfx.TEXT_JUSTIFY_CENTER);
         if (times == null) { return; }
         row(dc, x, 258 + y, [[NAMES[nextIdx], fMid, name], [hhmm(nextAt), fMid, soft], [arName(nextIdx), fAr40, name]], 12);
-        row(dc, x, 310 + y, [["in", fSmall, soft], [left(toNext), fCount, count]], 7);
+        row(dc, x, 310 + y, [["in", fSmall, soft], [left(toNext), fCountQ, count]], 7);
     }
 
     function backdrop(dc, c0, c1, c2) {
@@ -813,6 +819,7 @@ class KhatamView extends WatchUi.WatchFace {
     // Icon above its value, centred on x.
     function stack(dc, x, y, s, accent) {
         if (s == null) { return; }
+        hits.add([p(x), p(y + 15), p(40), s[2] + 1]);
         text(dc, x, y, fIcons, iconOf(s), accent, Gfx.TEXT_JUSTIFY_CENTER);
         text(dc, x, y + 29, (s[0].length() > 4) ? fSlot : fSlotM, s[0], Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
     }
@@ -820,6 +827,7 @@ class KhatamView extends WatchUi.WatchFace {
     // Icon beside its value, centred on x.
     function inline(dc, x, y, s, accent) {
         if (s == null) { return; }
+        hits.add([p(x), p(y), p(48), s[2] + 1]);
         row(dc, x, y, [[iconOf(s), fIcons, accent], [s[0], fSlotM, Gfx.COLOR_WHITE]], 6);
     }
 
@@ -861,7 +869,7 @@ class KhatamView extends WatchUi.WatchFace {
         row(dc, 227, 156, [[NAMES[nextIdx], fSlot, accent], [hhmm(nextAt), fSlot, Gfx.COLOR_WHITE]], 8);
         text(dc, 227, 214, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
         row(dc, 227, 280, [["in", fSmall, GREY], [left(toNext), fCount, count]], 6);
-        bar(dc, 152, 308, 150, nowMin, nextAt, prevAt, count);
+        bar(dc, 152, 314, 150, nowMin, nextAt, prevAt, count);
 
         stack(dc, 70, 176, slotCache[7], accent);
         stack(dc, 70, 250, slotCache[5], accent);
@@ -902,10 +910,10 @@ class KhatamView extends WatchUi.WatchFace {
         row(dc, 227, 282, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
         var ids = [6, 4, 2];
         for (var i = 0; i < 3; i++) {
-            var x = 227 + (i - 1) * 106;
+            var x = 227 + (i - 1) * 118;
             dc.setColor(0x2B3550, Gfx.COLOR_TRANSPARENT);
             dc.setPenWidth(p(2));
-            dc.drawRoundedRectangle(p(x - 49), p(314), p(98), p(44), p(22));
+            dc.drawRoundedRectangle(p(x - 56), p(314), p(112), p(46), p(23));
             inline(dc, x, 336, slotCache[ids[i]], accent);
         }
         text(dc, 227, 384, fSmall, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
@@ -934,6 +942,41 @@ class KhatamView extends WatchUi.WatchFace {
         }
         row(dc, 227, 316, [[NAMES[nextIdx], fSlot, Gfx.COLOR_WHITE], ["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
         var ids = [6, 4, 2];
-        for (var i = 0; i < 3; i++) { inline(dc, 227 + (i - 1) * 92, 364, slotCache[ids[i]], accent); }
+        for (var i = 0; i < 3; i++) { inline(dc, 227 + (i - 1) * 112, 366, slotCache[ids[i]], accent); }
+    }
+
+    // Touch and hold: closes the alert or zikr on screen, otherwise opens the Garmin screen
+    // behind the data slot under the finger (steps, heart rate, Body Battery...).
+    function press(xy) {
+        if (dismiss()) { return true; }
+        if (!(Toybox has :Complications) || xy == null) { return false; }
+        for (var i = 0; i < hits.size(); i++) {
+            var h = hits[i];
+            var dx = xy[0] - h[0]; var dy = xy[1] - h[1];
+            if (dx * dx + dy * dy <= h[2] * h[2]) {
+                var t = complicationType(h[3]);
+                if (t == null) { return false; }
+                try {
+                    Complications.exitTo(new Complications.Id(t));
+                    return true;
+                } catch (e) {
+                    return false;
+                }
+            }
+        }
+        return false;
+    }
+
+    function complicationType(slot) {
+        if (slot == 1) { return Complications.COMPLICATION_TYPE_STEPS; }
+        if (slot == 2) { return Complications.COMPLICATION_TYPE_HEART_RATE; }
+        if (slot == 3) { return Complications.COMPLICATION_TYPE_BODY_BATTERY; }
+        if (slot == 4) { return Complications.COMPLICATION_TYPE_CURRENT_WEATHER; }
+        if (slot == 5) { return Complications.COMPLICATION_TYPE_STRESS; }
+        if (slot == 6) { return Complications.COMPLICATION_TYPE_CALORIES; }
+        if (slot == 7) { return Complications.COMPLICATION_TYPE_BATTERY; }
+        if (slot == 8) { return Complications.COMPLICATION_TYPE_SUNSET; }
+        if (slot == 9) { return Complications.COMPLICATION_TYPE_NOTIFICATION_COUNT; }
+        return null;
     }
 }

@@ -5,6 +5,7 @@ Cadran Connect IQ centré sur les heures de prière, construit autour d'une éto
 ## Ce que fait la version 1
 
 - **Cadran actif** : heure 24 h, date et date hégirienne, prochaine prière en anglais et en arabe, compte à rebours dans une couleur à part, arc du jour découpé en cinq prières.
+- **Appui long sur une complication** : ouvre l'écran Garmin correspondant (pas, cardio, Body Battery, météo, stress, calories, batterie, coucher du soleil, notifications).
 - **Huit emplacements de données** dans les branches de l'étoile : pas, cardio, Body Battery, température, stress, calories, batterie, coucher du soleil, notifications, ou vide.
 - **Toujours allumé** : date, météo, heure fine, prochaine prière, compte à rebours, avec décalage anti-marquage.
 - **Mode nuit** : tout en rouge (selon le mode sommeil de la montre, d'Isha à Fajr, ou heures choisies).

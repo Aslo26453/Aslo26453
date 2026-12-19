@@ -36,6 +36,6 @@ class KhatamTouch extends WatchUi.WatchFaceDelegate {
     }
 
     function onPress(clickEvent) {
-        return mView.dismiss();
+        return mView.press(clickEvent.getCoordinates());
     }
 }

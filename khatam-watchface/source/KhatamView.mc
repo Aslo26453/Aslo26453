@@ -71,7 +71,7 @@ class KhatamView extends WatchUi.WatchFace {
 
     // ---- fonts
     var fTimeM;
-    var fCountQ; var hits = [];
+    var fCountQ; var fDate; var fHijri; var fDateQ; var fMidQ; var hits = [];
     var fTime; var fTimeThin; var fCount; var fMid; var fSlot; var fSlotM; var fSlotL; var fSmall; var fBig; var fTitle; var fItalic; var fItalicS;
     var fAr30; var fAr40; var fAr76 = null; var fPhr = null; var fLab = null; var fIcons;
 
@@ -179,12 +179,16 @@ class KhatamView extends WatchUi.WatchFace {
         fBig = vfont(66, bold);        if (fBig == null) { fBig = Gfx.FONT_NUMBER_MEDIUM; }
         fTitle = vfont(44, bold);      if (fTitle == null) { fTitle = Gfx.FONT_LARGE; }
         fCount = vfont(46, bold);      if (fCount == null) { fCount = Gfx.FONT_LARGE; }
-        fCountQ = vfont(40, bold);     if (fCountQ == null) { fCountQ = Gfx.FONT_LARGE; }
+        fCountQ = vfont(50, reg);     if (fCountQ == null) { fCountQ = Gfx.FONT_LARGE; }
         fMid = vfont(25, bold);        if (fMid == null) { fMid = Gfx.FONT_SMALL; }
         fSlot = vfont(27, bold);       if (fSlot == null) { fSlot = Gfx.FONT_TINY; }
         fSlotM = vfont(32, bold);      if (fSlotM == null) { fSlotM = Gfx.FONT_TINY; }
         fSlotL = vfont(38, bold);      if (fSlotL == null) { fSlotL = Gfx.FONT_SMALL; }
         fSmall = vfont(19, reg);       if (fSmall == null) { fSmall = Gfx.FONT_XTINY; }
+        fDate = vfont(23, bold);       if (fDate == null) { fDate = Gfx.FONT_TINY; }
+        fHijri = vfont(22, bold);      if (fHijri == null) { fHijri = Gfx.FONT_TINY; }
+        fDateQ = vfont(26, reg);       if (fDateQ == null) { fDateQ = Gfx.FONT_SMALL; }
+        fMidQ = vfont(32, reg);        if (fMidQ == null) { fMidQ = Gfx.FONT_MEDIUM; }
         fItalic = vfont(22, ital);     if (fItalic == null) { fItalic = Gfx.FONT_TINY; }
         fItalicS = vfont(18, ital);    if (fItalicS == null) { fItalicS = Gfx.FONT_XTINY; }
         fAr30 = WatchUi.loadResource(Rez.Fonts.ArNames30);
@@ -637,23 +641,23 @@ class KhatamView extends WatchUi.WatchFace {
 
         // centre
         var hj = PrayerCalc.hijri(day.year, day.month, day.day, sHijriAdj);
-        text(dc, 227, 109, fSmall, dateStr, GREY, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, 227, 130, fSmall, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], accent, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, 227, 189, fTime, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 113, fDate, dateStr, 0xBEC3C8, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 137, fHijri, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], accent, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 195, fTime, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
         if (times == null) {
             text(dc, 227, 262, fMid, "WAITING FOR GPS", accent, Gfx.TEXT_JUSTIFY_CENTER);
             text(dc, 227, 300, fSmall, "start an activity outdoors once", GREY, Gfx.TEXT_JUSTIFY_CENTER);
             return;
         }
-        row(dc, 227, 258, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
-        row(dc, 227, 299, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
+        row(dc, 227, 262, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
+        row(dc, 227, 302, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
         dc.setColor(0x2A2E33, Gfx.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(p(157), p(336), p(140), p(4), p(2));
+        dc.fillRoundedRectangle(p(157), p(338), p(140), p(4), p(2));
         var span = nextAt - prevAt;
         if (span > 0) {
             var w = p(140) * clampi(nowMin - prevAt, 0, span) / span;
             dc.setColor(count, Gfx.COLOR_TRANSPARENT);
-            dc.fillRoundedRectangle(p(157), p(336), w, p(4), p(2));
+            dc.fillRoundedRectangle(p(157), p(338), w, p(4), p(2));
         }
     }
 
@@ -686,11 +690,14 @@ class KhatamView extends WatchUi.WatchFace {
                 top = dateStr + "   " + t.toNumber() + "°";
             }
         }
-        text(dc, x, 84 + y, fSmall, top, soft, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, x, 164 + y, aod ? fTimeThin : fTime, timeStr, main, Gfx.TEXT_JUSTIFY_CENTER);
+        var g = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
+        var hj = PrayerCalc.hijri(g.year, g.month, g.day, sHijriAdj);
+        text(dc, x, 76 + y, fDateQ, top, soft, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, x, 104 + y, fDateQ, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], night ? soft : 0x8C7A45, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, x, 172 + y, aod ? fTimeThin : fTime, timeStr, main, Gfx.TEXT_JUSTIFY_CENTER);
         if (times == null) { return; }
-        row(dc, x, 258 + y, [[NAMES[nextIdx], fMid, name], [hhmm(nextAt), fMid, soft], [arName(nextIdx), fAr40, name]], 12);
-        row(dc, x, 310 + y, [["in", fSmall, soft], [left(toNext), fCountQ, count]], 7);
+        row(dc, x, 266 + y, [[NAMES[nextIdx], fMidQ, name], [hhmm(nextAt), fMidQ, soft], [arName(nextIdx), fAr40, name]], 12);
+        row(dc, x, 326 + y, [["in", fDateQ, soft], [left(toNext), fCountQ, count]], 8);
     }
 
     function backdrop(dc, c0, c1, c2) {
@@ -875,7 +882,7 @@ class KhatamView extends WatchUi.WatchFace {
         stack(dc, 70, 250, slotCache[5], accent);
         stack(dc, 384, 176, slotCache[1], accent);
         stack(dc, 384, 250, slotCache[3], accent);
-        row(dc, 227, 352, [[dateStr, fSmall, GREY], [hs, fSmall, accent]], 10);
+        row(dc, 227, 352, [[dateStr, fDate, 0xBEC3C8], [hs, fHijri, accent]], 10);
         inline(dc, 227, 384, slotCache[4], accent);
     }
 
@@ -904,7 +911,7 @@ class KhatamView extends WatchUi.WatchFace {
             dc.fillCircle(cx - (r * Math.cos(a)).toNumber(), hy - (r * Math.sin(a)).toNumber(), p(10));
         }
 
-        text(dc, 227, 92, fSmall, dateStr, GREY, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 90, fDate, dateStr, 0xBEC3C8, Gfx.TEXT_JUSTIFY_CENTER);
         row(dc, 227, 126, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
         text(dc, 227, 194, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
         row(dc, 227, 282, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
@@ -916,7 +923,7 @@ class KhatamView extends WatchUi.WatchFace {
             dc.drawRoundedRectangle(p(x - 56), p(314), p(112), p(46), p(23));
             inline(dc, x, 336, slotCache[ids[i]], accent);
         }
-        text(dc, 227, 384, fSmall, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 384, fHijri, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
     }
 
     // Kufi: stacked time on the left, the five prayers listed on the right.
@@ -924,7 +931,7 @@ class KhatamView extends WatchUi.WatchFace {
         arc(dc, 219, 0, 360, 5, 0x1F2327);
         var span = nextAt - prevAt;
         if (span > 0) { arc(dc, 219, 0, 360.0 * clampi(toNext, 0, span) / span, 5, count); }
-        row(dc, 227, 54, [[dateStr, fSmall, GREY], [hs, fSmall, accent]], 10);
+        row(dc, 227, 58, [[dateStr, fDate, 0xBEC3C8], [hs, fHijri, accent]], 10);
         text(dc, 204, 142, fTime, timeStr.substring(0, 2), Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_RIGHT);
         text(dc, 204, 238, fTime, timeStr.substring(3, 5), accent, Gfx.TEXT_JUSTIFY_RIGHT);
         for (var i = 0; i < 5; i++) {

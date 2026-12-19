@@ -72,6 +72,7 @@ class KhatamView extends WatchUi.WatchFace {
     // ---- fonts
     var fTimeM;
     var fCountQ; var fDate; var fHijri; var fDateQ; var fMidQ; var hits = [];
+    var fTimeQ; var fAr52 = null;
     var fTime; var fTimeThin; var fCount; var fMid; var fSlot; var fSlotM; var fSlotL; var fSmall; var fBig; var fTitle; var fItalic; var fItalicS;
     var fAr30; var fAr40; var fAr76 = null; var fPhr = null; var fLab = null; var fIcons;
 
@@ -175,11 +176,12 @@ class KhatamView extends WatchUi.WatchFace {
         var ital = ["RobotoItalic", "RobotoRegular"];
         fTimeM = vfont(88, bold);      if (fTimeM == null) { fTimeM = Gfx.FONT_NUMBER_HOT; }
         fTime = vfont(108, bold);      if (fTime == null) { fTime = Gfx.FONT_NUMBER_THAI_HOT; }
+        fTimeQ = vfont(124, reg);      if (fTimeQ == null) { fTimeQ = Gfx.FONT_NUMBER_THAI_HOT; }
         fTimeThin = vfont(108, reg);   if (fTimeThin == null) { fTimeThin = Gfx.FONT_NUMBER_THAI_HOT; }
         fBig = vfont(66, bold);        if (fBig == null) { fBig = Gfx.FONT_NUMBER_MEDIUM; }
         fTitle = vfont(44, bold);      if (fTitle == null) { fTitle = Gfx.FONT_LARGE; }
         fCount = vfont(46, bold);      if (fCount == null) { fCount = Gfx.FONT_LARGE; }
-        fCountQ = vfont(50, reg);     if (fCountQ == null) { fCountQ = Gfx.FONT_LARGE; }
+        fCountQ = vfont(62, reg);     if (fCountQ == null) { fCountQ = Gfx.FONT_LARGE; }
         fMid = vfont(25, bold);        if (fMid == null) { fMid = Gfx.FONT_SMALL; }
         fSlot = vfont(27, bold);       if (fSlot == null) { fSlot = Gfx.FONT_TINY; }
         fSlotM = vfont(32, bold);      if (fSlotM == null) { fSlotM = Gfx.FONT_TINY; }
@@ -187,8 +189,8 @@ class KhatamView extends WatchUi.WatchFace {
         fSmall = vfont(19, reg);       if (fSmall == null) { fSmall = Gfx.FONT_XTINY; }
         fDate = vfont(23, bold);       if (fDate == null) { fDate = Gfx.FONT_TINY; }
         fHijri = vfont(22, bold);      if (fHijri == null) { fHijri = Gfx.FONT_TINY; }
-        fDateQ = vfont(26, reg);       if (fDateQ == null) { fDateQ = Gfx.FONT_SMALL; }
-        fMidQ = vfont(32, reg);        if (fMidQ == null) { fMidQ = Gfx.FONT_MEDIUM; }
+        fDateQ = vfont(31, reg);       if (fDateQ == null) { fDateQ = Gfx.FONT_SMALL; }
+        fMidQ = vfont(38, reg);        if (fMidQ == null) { fMidQ = Gfx.FONT_MEDIUM; }
         fItalic = vfont(22, ital);     if (fItalic == null) { fItalic = Gfx.FONT_TINY; }
         fItalicS = vfont(18, ital);    if (fItalicS == null) { fItalicS = Gfx.FONT_XTINY; }
         fAr30 = WatchUi.loadResource(Rez.Fonts.ArNames30);
@@ -692,20 +694,21 @@ class KhatamView extends WatchUi.WatchFace {
         }
         var g = Gregorian.info(Time.now(), Time.FORMAT_SHORT);
         var hj = PrayerCalc.hijri(g.year, g.month, g.day, sHijriAdj);
-        text(dc, x, 76 + y, fDateQ, top, soft, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, x, 104 + y, fDateQ, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], night ? soft : 0x8C7A45, Gfx.TEXT_JUSTIFY_CENTER);
-        text(dc, x, 172 + y, aod ? fTimeThin : fTime, timeStr, main, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, x, 66 + y, fDateQ, top, soft, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, x, 100 + y, fDateQ, hj[2] + " " + HMONTHS[hj[1] - 1] + " " + hj[0], night ? soft : 0x8C7A45, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, x, 178 + y, aod ? fTimeQ : fTime, timeStr, main, Gfx.TEXT_JUSTIFY_CENTER);
         if (times == null) { return; }
-        row(dc, x, 266 + y, [[NAMES[nextIdx], fMidQ, name], [hhmm(nextAt), fMidQ, soft], [arName(nextIdx), fAr40, name]], 12);
-        row(dc, x, 326 + y, [["in", fDateQ, soft], [left(toNext), fCountQ, count]], 8);
+        if (fAr52 == null) { fAr52 = WatchUi.loadResource(Rez.Fonts.ArNames52); }
+        row(dc, x, 276 + y, [[NAMES[nextIdx], fMidQ, name], [hhmm(nextAt), fMidQ, soft], [arName(nextIdx), fAr52, name]], 12);
+        row(dc, x, 344 + y, [["in", fDateQ, soft], [left(toNext), fCountQ, count]], 10);
     }
 
     function backdrop(dc, c0, c1, c2) {
         dc.setColor(c2, c2);
         dc.clear();
         var yc = p(190);
-        for (var i = 0; i < 14; i++) {
-            var t = i / 13.0;                      // 0 = outer, 1 = centre
+        for (var i = 0; i < 40; i++) {
+            var t = i / 39.0;                      // 0 = outer, 1 = centre
             var c = (t < 0.45) ? mix(c2, c1, t / 0.45) : mix(c1, c0, (t - 0.45) / 0.55);
             dc.setColor(c, Gfx.COLOR_TRANSPARENT);
             dc.fillCircle(cx, yc, p(250 - 235 * t));
@@ -852,104 +855,188 @@ class KhatamView extends WatchUi.WatchFace {
         }
     }
 
-    // Mihrab: the time stands inside a pointed arch, data on both sides.
+    // A round data gauge (value, icon and progress), as on the star but smaller.
+    function ring(dc, x, y, r, s, accent) {
+        if (s == null) { return; }
+        var px = p(x); var py = p(y);
+        hits.add([px, py, p(r + 2), s[2] + 1]);
+        dc.setColor(Gfx.COLOR_BLACK, Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(px, py, p(r));
+        dc.setPenWidth(p(3.5));
+        dc.setColor(dim(accent, 0.4), Gfx.COLOR_TRANSPARENT);
+        dc.drawArc(px, py, p(r - 3), Gfx.ARC_CLOCKWISE, 225, 315);
+        if (s[1] > 0) {
+            dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+            dc.drawArc(px, py, p(r - 3), Gfx.ARC_CLOCKWISE, 225, norm(225 - 270 * s[1] / 100.0));
+        }
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(px, py - p(r * 0.2), (s[0].length() <= 3) ? fSlotM : fSlot, s[0], Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        dc.drawText(px, py + p(r * 0.55), fIcons, iconOf(s), Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // The day around the bezel: five prayer periods from Fajr, the part already lived in the accent colour.
+    function dayRing(dc, nowMin, accent) {
+        var f = times[0];
+        var b = [0.0, (times[1] - f) / 4.0, (times[2] - f) / 4.0, (times[3] - f) / 4.0, (times[4] - f) / 4.0, 360.0];
+        for (var i = 0; i < 5; i++) { arc(dc, 218, b[i] + 1, b[i + 1] - 1, 5, dim(SKY[i], 0.6)); }
+        var a = dayAngle(nowMin);
+        arc(dc, 218, 0, a, 5, accent);
+        var ar = Math.toRadians(a);
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(cx + (p(218) * Math.sin(ar)).toNumber(), cy - (p(218) * Math.cos(ar)).toNumber(), p(6));
+    }
+
+    // Pointed (lancet) arch: each side is a circle arc centred inside the opposite half, like a mihrab.
+    function archPoints(x0, x1, by, ty, sy) {
+        var w = (x1 - x0) / 2.0;
+        var R = 1.3 * w;
+        var end = Math.acos((w - R) / R);          // angle where the side reaches the middle
+        var pts = [[p(x0), p(by)], [p(x0), p(sy)]];
+        var left = [];
+        for (var i = 1; i <= 10; i++) {
+            var t = Math.PI - (Math.PI - end) * i / 10.0;
+            left.add([x0 + R + R * Math.cos(t), sy - R * Math.sin(t)]);
+        }
+        var k2 = (sy - ty) / (R * Math.sin(end));   // stretch so the apex lands on ty
+        for (var i = 0; i < 10; i++) { pts.add([p(left[i][0]), p(sy - (sy - left[i][1]) * k2)]); }
+        for (var i = 8; i >= 0; i--) { pts.add([p(2 * x0 + 2 * w - left[i][0]), p(sy - (sy - left[i][1]) * k2)]); }
+        pts.add([p(x1), p(sy)]);
+        pts.add([p(x1), p(by)]);
+        return pts;
+    }
+
+    function polyline(dc, pts) {
+        for (var i = 0; i < pts.size() - 1; i++) { dc.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
+    }
+
+    // Mihrab: the prayer and the time framed by a prayer-niche arch with its hanging lamp.
     function drawMihrab(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext) {
-        arc(dc, 218, 0, 360, 2, 0x1C2125);
-        arc(dc, 218, 0, dayAngle(nowMin), 4, accent);
+        dayRing(dc, nowMin, accent);
+        var outer = archPoints(122, 332, 342, 50, 186);
+        dc.setColor(dim(accent, 0.09), Gfx.COLOR_TRANSPARENT);
+        dc.fillPolygon(outer);
         dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-        for (var i = 0; i < 5; i++) {
-            var a = Math.toRadians((times[i] - times[0]) / 4.0);
-            dc.fillCircle(cx + (p(218) * Math.sin(a)).toNumber(), cy - (p(218) * Math.cos(a)).toNumber(), p(4));
-        }
-        var px = [117, 117, 125, 145, 172, 201, 227, 253, 282, 309, 329, 337, 337];
-        var py = [330, 170, 138, 112, 92, 75, 60, 75, 92, 112, 138, 170, 330];
-        var pts = new [13];
-        for (var i = 0; i < 13; i++) { pts[i] = [p(px[i]), p(py[i])]; }
-        dc.setColor(dim(accent, 0.08), Gfx.COLOR_TRANSPARENT);
-        dc.fillPolygon(pts);
+        dc.setPenWidth(p(2.5));
+        polyline(dc, outer);
+        dc.setColor(dim(accent, 0.45), Gfx.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        polyline(dc, archPoints(132, 322, 342, 64, 190));
         dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-        dc.setPenWidth(p(2));
-        for (var i = 0; i < 12; i++) { dc.drawLine(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]); }
-        dc.drawLine(p(98), p(330), p(356), p(330));
+        dc.setPenWidth(p(2.5));
+        dc.drawLine(p(96), p(342), p(358), p(342));
+        diamond(dc, p(96), p(342), p(5)); diamond(dc, p(358), p(342), p(5));
+        // hanging lamp
+        dc.setPenWidth(1);
+        dc.drawLine(cx, p(64), cx, p(76));
+        dc.fillPolygon([[p(219), p(76)], [p(235), p(76)], [p(231), p(86)], [p(223), p(86)]]);
+        dc.setColor(dim(accent, 0.35), Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, p(84), p(9));
 
-        text(dc, 227, 116, fAr40, arName(nextIdx), accent, Gfx.TEXT_JUSTIFY_CENTER);
-        row(dc, 227, 156, [[NAMES[nextIdx], fSlot, accent], [hhmm(nextAt), fSlot, Gfx.COLOR_WHITE]], 8);
-        text(dc, 227, 214, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 118, fAr40, arName(nextIdx), accent, Gfx.TEXT_JUSTIFY_CENTER);
+        row(dc, 227, 160, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE]], 9);
+        text(dc, 227, 218, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
         row(dc, 227, 280, [["in", fSmall, GREY], [left(toNext), fCount, count]], 6);
-        bar(dc, 152, 314, 150, nowMin, nextAt, prevAt, count);
+        bar(dc, 162, 312, 130, nowMin, nextAt, prevAt, count);
 
-        stack(dc, 70, 176, slotCache[7], accent);
-        stack(dc, 70, 250, slotCache[5], accent);
-        stack(dc, 384, 176, slotCache[1], accent);
-        stack(dc, 384, 250, slotCache[3], accent);
-        row(dc, 227, 352, [[dateStr, fDate, 0xBEC3C8], [hs, fHijri, accent]], 10);
-        inline(dc, 227, 384, slotCache[4], accent);
+        ring(dc, 76, 172, 33, slotCache[7], accent);
+        ring(dc, 76, 280, 33, slotCache[5], accent);
+        ring(dc, 378, 172, 33, slotCache[1], accent);
+        ring(dc, 378, 280, 33, slotCache[3], accent);
+        text(dc, 227, 368, fDate, dateStr, 0xBEC3C8, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 394, fHijri, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
     }
 
-    // Ufuq: the sun travels over the horizon, prayers sit on its path.
+    // Ufuq: the sun (or the moon at night) travels its arc over the horizon through the five prayers.
     function drawUfuq(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, toNext) {
-        var hy = p(250); var r = p(190);
+        var hy = p(250); var r = p(192);
         var span = times[4] - times[0];
-        dc.setColor(0x3A4566, Gfx.COLOR_TRANSPARENT);
-        dc.setPenWidth(p(2));
-        dc.drawArc(cx, hy, r, Gfx.ARC_CLOCKWISE, 180, 0);
-        dc.drawLine(p(22), hy, p(432), hy);
-        var f = (span > 0) ? (nowMin - times[0]).toFloat() / span : -1.0;
-        if (f > 0.0 && f <= 1.0) {
-            dc.setColor(0xFFD27A, Gfx.COLOR_TRANSPARENT);
-            dc.setPenWidth(p(4));
-            if (f > 0.01) { dc.drawArc(cx, hy, r, Gfx.ARC_CLOCKWISE, 180, 180 - 180 * f); }
+        if (span <= 0) { span = 1; }
+        // the arc runs from Fajr on the left (180 deg) to Isha on the right (0 deg)
+        for (var i = 0; i < 4; i++) {
+            var a0 = 180.0 - 180.0 * (times[i] - times[0]) / span;
+            var a1 = 180.0 - 180.0 * (times[i + 1] - times[0]) / span;
+            dc.setPenWidth(p(6));
+            dc.setColor(dim(SKY[i], 0.55), Gfx.COLOR_TRANSPARENT);
+            if (a0 - a1 > 3) { dc.drawArc(cx, hy, r, Gfx.ARC_CLOCKWISE, a0 - 1.5, a1 + 1.5); }
         }
-        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        var f = (nowMin - times[0]).toFloat() / span;
+        var day = f >= 0.0 && f <= 1.0;
+        if (day && f > 0.01) {
+            dc.setPenWidth(p(6));
+            dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+            dc.drawArc(cx, hy, r, Gfx.ARC_CLOCKWISE, 180, 180 - 180 * f);
+        }
+        dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
         for (var i = 0; i < 5; i++) {
-            var a = (span > 0) ? Math.PI * (times[i] - times[0]) / span : 0.0;
-            dc.fillCircle(cx - (r * Math.cos(a)).toNumber(), hy - (r * Math.sin(a)).toNumber(), p(5));
+            var a = Math.PI * (times[i] - times[0]) / span;
+            dc.fillCircle(cx - (r * Math.cos(a)).toNumber(), hy - (r * Math.sin(a)).toNumber(), p(4));
         }
-        if (f > 0.0 && f <= 1.0) {
+        if (day) {
             var a = Math.PI * f;
-            dc.setColor(0xFFE9A8, Gfx.COLOR_TRANSPARENT);
-            dc.fillCircle(cx - (r * Math.cos(a)).toNumber(), hy - (r * Math.sin(a)).toNumber(), p(10));
+            var sx = cx - (r * Math.cos(a)).toNumber(); var sy = hy - (r * Math.sin(a)).toNumber();
+            dc.setColor(0x3A2E10, Gfx.COLOR_TRANSPARENT); dc.fillCircle(sx, sy, p(22));
+            dc.setColor(0x8A6A20, Gfx.COLOR_TRANSPARENT); dc.fillCircle(sx, sy, p(15));
+            dc.setColor(0xFFE9A8, Gfx.COLOR_TRANSPARENT); dc.fillCircle(sx, sy, p(10));
+        } else {
+            // the moon goes back from the Isha end to the Fajr end during the night
+            var ns = nowMin; var isha = times[4]; var fajr = fajrNext;
+            if (nowMin < times[0]) { isha = ishaPrev; fajr = times[0]; }
+            var g = (fajr - isha > 0) ? (ns - isha).toFloat() / (fajr - isha) : 0.5;
+            var a = Math.PI * (1.0 - g);
+            var mx = cx - (r * Math.cos(a)).toNumber(); var my = hy - (r * Math.sin(a)).toNumber();
+            dc.setColor(0x1A2340, Gfx.COLOR_TRANSPARENT); dc.fillCircle(mx, my, p(18));
+            dc.setColor(0xDDE6FF, Gfx.COLOR_TRANSPARENT); dc.fillCircle(mx, my, p(11));
+            dc.setColor(0x1A2340, Gfx.COLOR_TRANSPARENT); dc.fillCircle(mx + p(5), my - p(3), p(10));
         }
+        // horizon
+        dc.setColor(dim(accent, 0.6), Gfx.COLOR_TRANSPARENT);
+        dc.setPenWidth(p(2));
+        dc.drawLine(p(24), hy, p(430), hy);
+        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        diamond(dc, cx, hy, p(6));
 
-        text(dc, 227, 90, fDate, dateStr, 0xBEC3C8, Gfx.TEXT_JUSTIFY_CENTER);
-        row(dc, 227, 126, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
-        text(dc, 227, 194, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 96, fDate, dateStr, 0xBEC3C8, Gfx.TEXT_JUSTIFY_CENTER);
+        row(dc, 227, 136, [[NAMES[nextIdx], fMid, accent], [hhmm(nextAt), fMid, Gfx.COLOR_WHITE], [arName(nextIdx), fAr30, accent]], 10);
+        text(dc, 227, 198, fTimeM, timeStr, Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_CENTER);
         row(dc, 227, 282, [["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
-        var ids = [6, 4, 2];
-        for (var i = 0; i < 3; i++) {
-            var x = 227 + (i - 1) * 118;
-            dc.setColor(0x2B3550, Gfx.COLOR_TRANSPARENT);
-            dc.setPenWidth(p(2));
-            dc.drawRoundedRectangle(p(x - 56), p(314), p(112), p(46), p(23));
-            inline(dc, x, 336, slotCache[ids[i]], accent);
-        }
-        text(dc, 227, 384, fHijri, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
+        ring(dc, 145, 346, 32, slotCache[6], accent);
+        ring(dc, 227, 352, 32, slotCache[4], accent);
+        ring(dc, 309, 346, 32, slotCache[2], accent);
+        text(dc, 227, 404, fHijri, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
     }
 
-    // Kufi: stacked time on the left, the five prayers listed on the right.
+    // Kufi: a timetable. Stacked time on the left, the five prayers listed on the right.
     function drawKufi(dc, accent, count, dateStr, hs, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext) {
-        arc(dc, 219, 0, 360, 5, 0x1F2327);
+        arc(dc, 219, 0, 360, 6, 0x1F2327);
         var span = nextAt - prevAt;
-        if (span > 0) { arc(dc, 219, 0, 360.0 * clampi(toNext, 0, span) / span, 5, count); }
-        row(dc, 227, 58, [[dateStr, fDate, 0xBEC3C8], [hs, fHijri, accent]], 10);
-        text(dc, 204, 142, fTime, timeStr.substring(0, 2), Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_RIGHT);
-        text(dc, 204, 238, fTime, timeStr.substring(3, 5), accent, Gfx.TEXT_JUSTIFY_RIGHT);
+        if (span > 0) { arc(dc, 219, 0, 360.0 * clampi(toNext, 0, span) / span, 6, count); }
+        text(dc, 227, 62, fDate, dateStr, 0xBEC3C8, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 227, 88, fHijri, hs, accent, Gfx.TEXT_JUSTIFY_CENTER);
+        text(dc, 200, 158, fTime, timeStr.substring(0, 2), Gfx.COLOR_WHITE, Gfx.TEXT_JUSTIFY_RIGHT);
+        text(dc, 200, 248, fTime, timeStr.substring(3, 5), accent, Gfx.TEXT_JUSTIFY_RIGHT);
+        dc.setColor(dim(accent, 0.5), Gfx.COLOR_TRANSPARENT);
+        dc.setPenWidth(1);
+        dc.drawLine(p(216), p(112), p(216), p(296));
+        dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
+        diamond(dc, p(216), p(204), p(5));
         for (var i = 0; i < 5; i++) {
-            var y = 113 + i * 38;
-            var c = Gfx.COLOR_WHITE;
+            var y = 122 + i * 41;
+            var c = Gfx.COLOR_WHITE; var ca = accent;
             if (i == nextIdx) {
                 dc.setColor(accent, Gfx.COLOR_TRANSPARENT);
-                dc.fillRoundedRectangle(p(226), p(y - 17), p(166), p(34), p(8));
-                c = Gfx.COLOR_BLACK;
-            } else if (times[i] <= nowMin) {
-                c = 0x6B7178;
+                dc.fillRoundedRectangle(p(228), p(y - 18), p(170), p(36), p(10));
+                c = Gfx.COLOR_BLACK; ca = Gfx.COLOR_BLACK;
+            } else if (times[i] <= nowMin && nextIdx != 0) {
+                c = 0x6B7178; ca = 0x6B7178;
             }
-            text(dc, 236, y, fSlot, hhmm(times[i]), c, Gfx.TEXT_JUSTIFY_LEFT);
-            text(dc, 382, y, fAr30, arName(i), c, Gfx.TEXT_JUSTIFY_RIGHT);
+            text(dc, 238, y, fSlot, hhmm(times[i]), c, Gfx.TEXT_JUSTIFY_LEFT);
+            text(dc, 388, y, fAr30, arName(i), ca, Gfx.TEXT_JUSTIFY_RIGHT);
         }
-        row(dc, 227, 316, [[NAMES[nextIdx], fSlot, Gfx.COLOR_WHITE], ["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
-        var ids = [6, 4, 2];
-        for (var i = 0; i < 3; i++) { inline(dc, 227 + (i - 1) * 112, 366, slotCache[ids[i]], accent); }
+        row(dc, 227, 330, [[NAMES[nextIdx], fMid, accent], ["in", fSmall, GREY], [left(toNext), fCount, count]], 7);
+        ring(dc, 155, 382, 28, slotCache[6], accent);
+        ring(dc, 227, 388, 28, slotCache[4], accent);
+        ring(dc, 299, 382, 28, slotCache[2], accent);
     }
 
     // Touch and hold: closes the alert or zikr on screen, otherwise opens the Garmin screen

@@ -51,7 +51,7 @@ def write_font(name, images):
 
 # ---- prayer names (Kufi), glyphs A..E = Fajr, Dhuhr, Asr, Maghrib, Isha
 NAMES = ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']
-for size in (30, 40, 76):
+for size in (30, 40, 52, 76):
     f = font(KUFI, size, 500)
     write_font('ar_names_%d' % size, [word_image(n, f) for n in NAMES])
 

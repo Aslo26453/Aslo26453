@@ -1,6 +1,7 @@
 <fonts>
     <font id="ArNames30" filename="ar_names_30.fnt" antialias="true" />
     <font id="ArNames40" filename="ar_names_40.fnt" antialias="true" />
+    <font id="ArNames52" filename="ar_names_52.fnt" antialias="true" />
     <font id="ArNames76" filename="ar_names_76.fnt" antialias="true" />
     <font id="ArPhrases" filename="ar_phrases.fnt" antialias="true" />
     <font id="ArLabels" filename="ar_labels.fnt" antialias="true" />

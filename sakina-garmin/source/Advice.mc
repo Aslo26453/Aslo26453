@@ -61,74 +61,107 @@ module Advice {
         var morning = (pt != null) ? (now >= pt[0] && now < pt[2]) : (now >= 5 && now < 12);
         var evening = (pt != null) ? (now >= pt[4] || now < pt[0]) : (now >= 19 || now < 5);
 
-        var poorSleep = (m.sleepScore != null && m.sleepScore < 60) || (m.bbGain != null && m.bbGain < 30);
+        var sleep = m.sleepScore;
+        var poorSleep = (sleep != null && sleep < 60) || (m.bbGain != null && m.bbGain < 30);
         var lowEnergy = (m.bbNow != null && m.bbNow < 35);
+        // Stress retenu : la plus haute des deux mesures disponibles (maintenant, nuit).
+        var stress = m.stressNow;
+        if (m.stressNight != null && (stress == null || m.stressNight > stress)) { stress = m.stressNight; }
         var highStress = (m.stressNow != null && m.stressNow >= 50) || (m.stressNight != null && m.stressNight >= 35);
         var hrHigh = (m.restHr != null && m.restHrAvg != null && m.restHr >= m.restHrAvg + 5);
+        var nightHrGap = (m.hrNight != null && m.restHr != null) ? m.hrNight - m.restHr : null;
         var act = m.activityRatio();
         var lowAct = (act != null && act < 0.5);
         var bed = m.idealBedtime(pt);
+        var goalMin = Cfg.get("sleepGoal", 8).toFloat() * 60.0;
+        var shortMin = (m.nightMin > 0) ? goalMin - m.nightMin : null;  // minutes manquantes
+        var wakeLate = (pt != null && m.wakeSec / 3600.0 > pt[1] - 0.25);
+
+        // Chaque conseil n'apparaît que si une mesure le justifie.
+        // Le dernier nombre est la priorité : plus l'écart est grand, plus le conseil monte.
 
         // Sommeil
         if (poorSleep) {
-            list.add([CAT_SLEEP, :early, [m.bbGain, (bed != null) ? Prayer.fmt(bed) : null]]);
-            list.add([CAT_SLEEP, :qaylula, null]);
+            add(list, CAT_SLEEP, :early, [sleep, m.bbGain, (bed != null) ? Prayer.fmt(bed) : null],
+                (sleep != null) ? 120 - sleep : 70);
         }
-        if (pt != null && m.wakeSec / 3600.0 > pt[1] - 0.25) {
-            list.add([CAT_SLEEP, :wakeLate, [Prayer.fmt(m.wakeSec / 3600.0), Prayer.fmt(pt[0]), Prayer.fmt(pt[1])]]);
+        if (shortMin != null && shortMin >= 60) {
+            add(list, CAT_SLEEP, :qaylula, [Prayer.fmtDur(m.nightMin / 60.0), Cfg.get("sleepGoal", 8)],
+                50 + shortMin / 10);
         }
-        list.add([CAT_SLEEP, :adab, null]);
-        list.add([CAT_SLEEP, :kursi, null]);
-        list.add([CAT_SLEEP, :stomach, null]);
+        if (wakeLate) {
+            add(list, CAT_SLEEP, :wakeLate, [Prayer.fmt(m.wakeSec / 3600.0), Prayer.fmt(pt[0]), Prayer.fmt(pt[1])], 70);
+        }
+        if (sleep != null && sleep >= 60 && sleep < 75) {
+            add(list, CAT_SLEEP, :adab, [sleep, m.stressNight], 40 + (75 - sleep));
+        }
+        if (m.stressNight != null && m.stressNight >= 25) {
+            add(list, CAT_SLEEP, :kursi, [m.stressNight], 30 + m.stressNight);
+        }
+        if (nightHrGap != null && nightHrGap >= 8) {
+            add(list, CAT_SLEEP, :stomach, [m.hrNight, m.restHr], 40 + nightHrGap);
+        }
 
         // Énergie
         if (lowEnergy) {
-            list.add([CAT_GEN, :lowEnergy, [m.bbNow]]);
+            add(list, CAT_GEN, :lowEnergy, [m.bbNow], 85 - m.bbNow);
         }
-        if (morning) {
-            list.add([CAT_GEN, :morning, null]);
+        if (morning && (poorSleep || wakeLate || (m.bbNow != null && m.bbNow < 50))) {
+            add(list, CAT_GEN, :morning, [m.bbNow], 45);
         }
 
         // Stress
         if (highStress) {
-            list.add([CAT_STRESS, :calm, [(m.stressNow != null) ? m.stressNow : m.stressNight]]);
-            list.add([CAT_STRESS, :hamm, null]);
-            list.add([CAT_STRESS, :salat, null]);
+            add(list, CAT_STRESS, :calm, [stress], 20 + stress);
+            if (stress >= 60) {
+                add(list, CAT_STRESS, :hamm, [stress], stress);
+            }
+            if (m.hrNow != null && m.restHr != null && m.hrNow >= m.restHr + 15) {
+                add(list, CAT_STRESS, :salat, [m.hrNow, m.restHr], 50);
+            }
         }
 
         // Coeur
         if (hrHigh) {
-            list.add([CAT_HEART, :hrHigh, [m.restHr, m.restHrAvg]]);
+            add(list, CAT_HEART, :hrHigh, [m.restHr, m.restHrAvg], 70 + (m.restHr - m.restHrAvg) * 2);
         }
         if (m.spo2 != null && m.spo2 < 92) {
-            list.add([CAT_HEART, :spo2, [m.spo2]]);
+            add(list, CAT_HEART, :spo2, [m.spo2], 100);
         }
 
         // Activité
         if (lowAct) {
-            list.add([CAT_ACT, :lowAct, [m.steps, m.stepGoal]]);
-            list.add([CAT_ACT, :mosque, null]);
-        } else if (act != null) {
-            list.add([CAT_ACT, :regular, null]);
+            add(list, CAT_ACT, :lowAct, [m.steps, m.stepGoal], 60 - (act * 40).toNumber());
+            if (m.steps7 != null && m.stepGoal != null && m.steps7 < m.stepGoal) {
+                add(list, CAT_ACT, :mosque, [m.steps7], 35);
+            }
+        } else if (act != null && act >= 1.0) {
+            add(list, CAT_ACT, :regular, [m.steps, m.imWeek], 20);
+        }
+        if ((m.imDay != null && m.imDay >= 30) || (act != null && act >= 1.0)) {
+            add(list, CAT_GEN, :drink, [m.imDay, m.steps], 25);
         }
 
         // Nuit
         var nt = Prayer.night(pt);
         if (nt != null) {
-            if (poorSleep || lowEnergy) {
-                list.add([CAT_NIGHT, :witr, null]);
-            } else {
-                list.add([CAT_NIGHT, :lastThird, [Prayer.fmt(nt[1])]]);
+            if ((poorSleep || lowEnergy) && evening) {
+                add(list, CAT_NIGHT, :witr, [m.bbNow], 55);
+            } else if (!poorSleep && sleep != null && sleep >= 75 && m.bbNow != null && m.bbNow >= 50) {
+                add(list, CAT_NIGHT, :lastThird, [Prayer.fmt(nt[1]), sleep], 30);
             }
         }
-
-        // Général
-        if (evening) {
-            list.add([CAT_GEN, :dinner, null]);
+        if (evening && nightHrGap != null && nightHrGap >= 5) {
+            add(list, CAT_GEN, :dinner, [m.hrNight, m.restHr], 35 + nightHrGap);
         }
-        list.add([CAT_GEN, :drink, null]);
-        list.add([CAT_GEN, :blessing, null]);
-        list.add([CAT_GEN, :sources, null]);
+
+        // Bonne journée, ou aucune mesure hors norme : un seul message.
+        if ((m.dayScore != null && m.dayScore >= 80) || list.size() == 0) {
+            add(list, CAT_GEN, :blessing, [m.dayScore], 10);
+        }
+
+        // Du plus urgent au moins urgent.
+        list = sortByPriority(list);
 
         if (first != null) {
             list = prioritize(list, first);
@@ -145,6 +178,24 @@ module Advice {
             }
         }
         return out;
+    }
+
+    function add(list as Array, cat, key as Symbol, args, prio) as Void {
+        list.add([cat, key, args, prio]);
+    }
+
+    // Tri par priorité décroissante (tri par insertion : la liste est courte).
+    function sortByPriority(list as Array) as Array {
+        for (var i = 1; i < list.size(); i++) {
+            var cur = list[i];
+            var j = i - 1;
+            while (j >= 0 && list[j][3] < cur[3]) {
+                list[j + 1] = list[j];
+                j--;
+            }
+            list[j + 1] = cur;
+        }
+        return list;
     }
 
     // Met les catégories demandées en tête, en conservant l'ordre interne.

@@ -46,14 +46,34 @@ Un **aperçu (glance)** dans la liste des widgets affiche aussi l'énergie, le
 stress et la prochaine prière.
 
 ### Comment les conseils sont choisis
-- Nuit faible (score < 60 ou recharge < 30) : se coucher tôt après Isha, la qaylula (sieste), le witr avant de dormir.
-- Réveil du profil après le lever du soleil : rappel de Fajr et de la baraka du matin.
-- Body Battery basse : le tasbih de Fatima (33/33/34) au coucher, réduire l'effort.
-- Stress élevé : dhikr (Coran 13:28), invocation contre le souci, la prière qui repose.
-- FC de repos supérieure de 5 bpm à ta moyenne : « Ton corps a un droit sur toi ».
-- Activité faible : le croyant fort, marcher vers la mosquée. Activité bonne : la régularité.
-- Bonne récupération : le dernier tiers de la nuit, avec son heure.
-- Toujours présents : adab du coucher (ablutions, côté droit), Ayat al-Kursi et al-Mu'awwidhat, ne pas dormir sur le ventre, boire, la santé comme bienfait.
+Un conseil n'apparaît **que si une de tes mesures le justifie**, et il cite
+cette mesure. Les conseils sont triés du plus urgent au moins urgent : plus
+l'écart à la norme est grand, plus le conseil monte.
+
+| Mesure | Seuil | Conseil (Sunnah) |
+|---|---|---|
+| Score de nuit ou recharge Body Battery | < 60 ou < +30 | se coucher tôt après Isha (heure conseillée) |
+| Durée de nuit | 1 h de moins que l'objectif | la qaylula |
+| Réveil du profil | après le lever du soleil | Fajr et la baraka du matin |
+| Score de nuit | 60 à 74 | adab du coucher |
+| Stress pendant le sommeil | ≥ 25 | Ayat al-Kursi avant de dormir |
+| FC nocturne comparée à la FC de repos | + 8 bpm | dormir sur le côté droit, pas sur le ventre |
+| FC nocturne, le soir | + 5 bpm | dîner léger |
+| Body Battery | < 35 | tasbih de Fatima, réduire l'effort |
+| Le matin, après une mauvaise nuit ou avec Body Battery < 50 | | le réveil et les ablutions |
+| Stress (le plus haut entre maintenant et la nuit) | ≥ 50 (≥ 35 la nuit) | dhikr ; à 60 et plus, invocation contre le souci |
+| FC actuelle avec stress élevé | + 15 bpm sur le repos | la prière qui repose |
+| FC de repos comparée à ta moyenne de 7 jours | + 5 bpm | « Ton corps a un droit sur toi » |
+| SpO2 | < 92 % | voir un médecin si ça persiste |
+| Pas comparés au prorata de l'objectif | < 50 % | marcher ; moyenne sur 7 jours sous l'objectif : marcher vers la mosquée |
+| Objectif de pas atteint | ≥ 100 % | la régularité |
+| Minutes intensives du jour ou objectif atteint | ≥ 30 min | adab de la boisson |
+| Le soir, mauvaise nuit ou Body Battery < 35 | | le witr avant de dormir |
+| Nuit ≥ 75 et Body Battery ≥ 50 | | le dernier tiers de la nuit, avec son heure |
+| État du jour | ≥ 80 | les deux bienfaits (santé et temps libre) |
+
+Si aucune mesure n'est hors norme, un seul message s'affiche, celui des deux
+bienfaits.
 
 ## Le sommeil : ce que la montre permet vraiment
 

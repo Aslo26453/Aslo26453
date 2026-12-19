@@ -6,6 +6,7 @@ using Toybox.Application.Storage;
 using Toybox.Graphics as Gfx;
 using Toybox.Lang;
 using Toybox.Math;
+using Toybox.Position;
 using Toybox.SensorHistory;
 using Toybox.System as Sys;
 using Toybox.Time;
@@ -61,7 +62,7 @@ class KhatamView extends WatchUi.WatchFace {
     var doneBefore = -1; var doneNow = -1; var doneAzkar = -1;
     var azIndex = -1; var azBitmap = null; var azText = null;
     var timesKey = -1; var times = null; var fajrNext = null; var ishaPrev = null;
-    var lat = null; var lng = null;
+    var lat = null; var lng = null; var lastLocate = -100;
     var slotCache = null; var slotCacheAt = -100;
     var nightNow = false;
 
@@ -280,25 +281,54 @@ class KhatamView extends WatchUi.WatchFace {
         return a != null && a[0] <= 90 && a[0] >= -90 && a[1] <= 180 && a[1] >= -180 && !(a[0] == 0 && a[1] == 0);
     }
 
-    function locate() {
-        if (sLat != 0.0 || sLng != 0.0) { lat = sLat.toDouble(); lng = sLng.toDouble(); return; }
-        var pos = null;
-        var info = Activity.getActivityInfo();
-        if (info != null && info.currentLocation != null) { pos = info.currentLocation.toDegrees(); }
-        if (!validPos(pos) && (Toybox has :Weather)) {
-            var cc = Weather.getCurrentConditions();
-            if (cc != null && cc.observationLocationPosition != null) { pos = cc.observationLocationPosition.toDegrees(); }
+    // Finds where the watch is, from the freshest of: the watch's last GPS fix, the location the
+    // phone gave with the weather, and the running activity. When it has moved by more than about
+    // 2 km, or the time zone changed, the prayer times are computed again on the next update.
+    function locate(nowSec) {
+        if (sLat != 0.0 || sLng != 0.0) {
+            if (lat == null || lat != sLat.toDouble() || lng != sLng.toDouble()) {
+                lat = sLat.toDouble(); lng = sLng.toDouble(); timesKey = -1;
+            }
+            return;
         }
-        if (validPos(pos)) {
-            if (lat == null || (pos[0] - lat).abs() > 0.05 || (pos[1] - lng).abs() > 0.05) {
-                lat = pos[0].toDouble(); lng = pos[1].toDouble();
+        if (lat != null && nowSec - lastLocate < 60) { return; }
+        lastLocate = nowSec;
+
+        var best = null; var bestAt = -1;
+        if (Toybox has :Position) {
+            var pi = Position.getInfo();
+            if (pi != null && pi.position != null && pi.accuracy != Position.QUALITY_NOT_AVAILABLE) {
+                var p = pi.position.toDegrees();
+                if (validPos(p)) { best = p; bestAt = (pi.when != null) ? pi.when.value() : 0; }
+            }
+        }
+        if (Toybox has :Weather) {
+            var cc = Weather.getCurrentConditions();
+            if (cc != null && cc.observationLocationPosition != null) {
+                var p = cc.observationLocationPosition.toDegrees();
+                var at = (cc.observationTime != null) ? cc.observationTime.value() : 0;
+                if (validPos(p) && (best == null || at > bestAt)) { best = p; bestAt = at; }
+            }
+        }
+        if (best == null) {
+            var info = Activity.getActivityInfo();
+            if (info != null && info.currentLocation != null) {
+                var p = info.currentLocation.toDegrees();
+                if (validPos(p)) { best = p; }
+            }
+        }
+
+        if (best != null) {
+            if (lat == null || (best[0] - lat).abs() > 0.02 || (best[1] - lng).abs() > 0.02) {
+                lat = best[0].toDouble(); lng = best[1].toDouble();
                 store("la", lat.toFloat()); store("lo", lng.toFloat());
                 timesKey = -1;
+                slotCacheAt = -100;
             }
         } else if (lat == null) {
             var a = null; var b = null;
             try { a = Storage.getValue("la"); b = Storage.getValue("lo"); } catch (e) { }
-            if (a != null && b != null) { lat = a.toDouble(); lng = b.toDouble(); }
+            if (a != null && b != null) { lat = a.toDouble(); lng = b.toDouble(); timesKey = -1; }
         }
     }
 
@@ -453,7 +483,7 @@ class KhatamView extends WatchUi.WatchFace {
         var day = Gregorian.info(now, Time.FORMAT_SHORT);
         var dayKey = day.year * 372 + day.month * 31 + day.day;
 
-        locate();
+        locate(nowSec);
         computeTimes(day, clock.timeZoneOffset / 3600.0d);
 
         // next and current prayer

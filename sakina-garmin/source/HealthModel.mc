@@ -1,5 +1,6 @@
 import Toybox.Activity;
 import Toybox.ActivityMonitor;
+import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.SensorHistory;
 import Toybox.System;
@@ -46,6 +47,27 @@ class HealthModel {
     var hrNightMin = null;
     var stressNight = null;
 
+    // Données supplémentaires
+    var imDay = null;
+    var floorsDown = null;
+    var metersUp = null;
+    var moveBar = null;
+    var vo2Run = null;
+    var vo2Bike = null;
+    var weightKg = null;
+    var heightCm = null;
+    var age = null;
+    var tempC = null;
+    var pressureHpa = null;
+    var elevM = null;
+    var steps7 = null;      // moyenne de pas sur les 7 derniers jours
+
+    // Valeurs publiées par la montre (complications) : tout ce que Garmin expose.
+    var complications = [];  // [[libellé, valeur], ...]
+    var garminSleep = null;  // score de sommeil Garmin s'il est publié
+    var garminHrv = null;    // VFC (HRV) si publiée
+    var sleepFromGarmin = false;
+
     // Scores 0-100
     var sleepScore = null;
     var dayScore = null;
@@ -57,6 +79,8 @@ class HealthModel {
         readActivity();
         readProfile();
         readSensors();
+        readHistory();
+        readComplications();
         readNight();
         computeScores();
     }
@@ -82,6 +106,18 @@ class HealthModel {
         }
         if (info has :activeMinutesWeekGoal) {
             imWeekGoal = info.activeMinutesWeekGoal;
+        }
+        if (info has :activeMinutesDay && info.activeMinutesDay != null) {
+            imDay = info.activeMinutesDay.total;
+        }
+        if (info has :floorsDescended) {
+            floorsDown = info.floorsDescended;
+        }
+        if (info has :metersClimbed && info.metersClimbed != null) {
+            metersUp = info.metersClimbed.toNumber();
+        }
+        if (info has :moveBarLevel) {
+            moveBar = info.moveBarLevel;
         }
         if (info has :timeToRecovery) {
             recoveryH = info.timeToRecovery;
@@ -119,6 +155,21 @@ class HealthModel {
         if (p has :averageRestingHeartRate && p.averageRestingHeartRate != null && p.averageRestingHeartRate > 0) {
             restHrAvg = p.averageRestingHeartRate;
         }
+        if (p has :vo2maxRunning && p.vo2maxRunning != null && p.vo2maxRunning > 0) {
+            vo2Run = p.vo2maxRunning;
+        }
+        if (p has :vo2maxCycling && p.vo2maxCycling != null && p.vo2maxCycling > 0) {
+            vo2Bike = p.vo2maxCycling;
+        }
+        if (p.weight != null && p.weight > 0) {
+            weightKg = p.weight / 1000.0;
+        }
+        if (p.height != null && p.height > 0) {
+            heightCm = p.height;
+        }
+        if (p.birthYear != null && p.birthYear > 1900) {
+            age = Gregorian.info(Time.now(), Time.FORMAT_SHORT).year - p.birthYear;
+        }
         if (p.sleepTime != null) {
             bedSec = p.sleepTime.value();
         }
@@ -143,6 +194,15 @@ class HealthModel {
         }
         if (kind == :spo2 && (SensorHistory has :getOxygenSaturationHistory)) {
             return SensorHistory.getOxygenSaturationHistory(opts);
+        }
+        if (kind == :temp && (SensorHistory has :getTemperatureHistory)) {
+            return SensorHistory.getTemperatureHistory(opts);
+        }
+        if (kind == :press && (SensorHistory has :getPressureHistory)) {
+            return SensorHistory.getPressureHistory(opts);
+        }
+        if (kind == :elev && (SensorHistory has :getElevationHistory)) {
+            return SensorHistory.getElevationHistory(opts);
         }
         return null;
     }
@@ -178,6 +238,77 @@ class HealthModel {
         var ox = latest(:spo2, 24 * 3600);
         if (ox != null && ox > 0) {
             spo2 = ox.toNumber();
+        }
+        var tp = latest(:temp, 3 * 3600);
+        if (tp != null) {
+            tempC = tp;
+        }
+        var pr = latest(:press, 3 * 3600);
+        if (pr != null && pr > 0) {
+            pressureHpa = (pr / 100.0 + 0.5).toNumber();   // Pa -> hPa
+        }
+        var el = latest(:elev, 3 * 3600);
+        if (el != null) {
+            elevM = el.toNumber();
+        }
+    }
+
+    // Moyenne des pas sur les jours précédents (historique de la montre, 7 jours max).
+    private function readHistory() as Void {
+        if (!(ActivityMonitor has :getHistory)) {
+            return;
+        }
+        var hist = ActivityMonitor.getHistory();
+        if (hist == null || hist.size() == 0) {
+            return;
+        }
+        var sum = 0;
+        var n = 0;
+        for (var i = 0; i < hist.size(); i++) {
+            if (hist[i] != null && hist[i].steps != null) {
+                sum += hist[i].steps;
+                n += 1;
+            }
+        }
+        steps7 = (n > 0) ? sum / n : null;
+    }
+
+    // Lit toutes les valeurs que la montre publie (API Complications, firmware récent).
+    // Sert aussi à récupérer le vrai score de sommeil et la VFC quand Garmin les publie.
+    private function readComplications() as Void {
+        complications = [];
+        garminSleep = null;
+        garminHrv = null;
+        if (!(Toybox has :Complications) || !(Complications has :getComplications)) {
+            return;
+        }
+        try {
+            var it = Complications.getComplications();
+            var c = (it != null) ? it.next() : null;
+            while (c != null) {
+                var label = (c.longLabel != null) ? c.longLabel : c.shortLabel;
+                var v = c.value;
+                if (label != null && v != null) {
+                    var vs = (v instanceof Float || v instanceof Double) ? v.format("%.1f") : v.toString();
+                    if (c.unit != null) {
+                        vs += " " + c.unit.toString();
+                    }
+                    complications.add([label, vs]);
+
+                    var low = label.toLower();
+                    var isNum = (v instanceof Number) || (v instanceof Float) || (v instanceof Double) || (v instanceof Long);
+                    if (isNum && garminSleep == null && v >= 0 && v <= 100
+                        && (low.find("sleep") != null || low.find("sommeil") != null || low.find("نوم") != null)) {
+                        garminSleep = v.toNumber();
+                    }
+                    if (isNum && garminHrv == null
+                        && (low.find("hrv") != null || low.find("vfc") != null)) {
+                        garminHrv = v.toNumber();
+                    }
+                }
+                c = it.next();
+            }
+        } catch (e) {
         }
     }
 
@@ -300,7 +431,12 @@ class HealthModel {
             sum += 15 * clamp((15 - (hrNight - restHr)) / 13.0, 0.0, 1.0) * 100;
             w += 15;
         }
-        if (w > 0) {
+        sleepFromGarmin = false;
+        if (garminSleep != null) {
+            // Score officiel Garmin disponible : on l'utilise tel quel.
+            sleepScore = garminSleep;
+            sleepFromGarmin = true;
+        } else if (w > 0) {
             var goal = Cfg.get("sleepGoal", 8).toFloat() * 60.0;
             var r = nightMin / goal;
             var d = (r >= 1.0) ? 100.0 : clamp((r - 0.5) / 0.5, 0.0, 1.0) * 100;

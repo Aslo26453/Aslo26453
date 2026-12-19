@@ -43,17 +43,17 @@ class AdviceView extends WatchUi.View {
         var catCol = Advice.CAT_COLORS[a[0]];
 
         UI.text(dc, cx, h * 0.09, Graphics.FONT_XTINY, catCol,
-            Advice.CAT_NAMES[a[0]] + "  " + (_idx + 1) + "/" + _list.size(), UI.CENTER);
+            Advice.catName(a[0]) + "  " + (_idx + 1) + "/" + _list.size(), UI.CENTER);
         UI.para(dc, a[1], [Graphics.FONT_SMALL, Graphics.FONT_TINY], h * 0.13, h * 0.27, 10, UI.GOLD, true);
 
         if (_sub == 0) {
-            UI.text(dc, cx, h * 0.305, Graphics.FONT_XTINY, UI.GRAY, "CONSEIL", UI.CENTER);
+            UI.text(dc, cx, h * 0.305, Graphics.FONT_XTINY, UI.GRAY, Advice.label(:advice), UI.CENTER);
             UI.para(dc, a[2], [Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.35, h * 0.83, 12, UI.WHITE, true);
-            UI.text(dc, cx, h * 0.89, Graphics.FONT_XTINY, UI.DKGRAY, "suite : la Sunnah", UI.CENTER);
+            UI.text(dc, cx, h * 0.89, Graphics.FONT_XTINY, UI.DKGRAY, Advice.label(:next), UI.CENTER);
         } else {
-            UI.text(dc, cx, h * 0.305, Graphics.FONT_XTINY, UI.TEAL, "SUNNAH", UI.CENTER);
-            UI.para(dc, a[3], [Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.35, h * 0.83, 12, UI.SUNNAH, true);
-            UI.para(dc, a[4], [Graphics.FONT_XTINY], h * 0.84, h * 0.95, 30, UI.GRAY, false);
+            UI.text(dc, cx, h * 0.305, Graphics.FONT_XTINY, UI.TEAL, Advice.label(:sunnah), UI.CENTER);
+            UI.para(dc, a[3], [Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.35, h * 0.77, 12, UI.SUNNAH, true);
+            UI.para(dc, a[4], [Graphics.FONT_XTINY], h * 0.78, h * 0.94, 6, UI.GRAY, true);
         }
         UI.dots(dc, 2, _sub);
     }

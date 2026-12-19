@@ -1,4 +1,10 @@
 <settings>
+    <setting propertyKey="@Properties.adviceLang" title="@Strings.SetLang">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.LangAr</listEntry>
+            <listEntry value="1">@Strings.LangFr</listEntry>
+        </settingConfig>
+    </setting>
     <setting propertyKey="@Properties.calcMethod" title="@Strings.SetMethod">
         <settingConfig type="list">
             <listEntry value="0">@Strings.M0</listEntry>

@@ -136,6 +136,14 @@ module UI {
         var hc = halfChord(dc, y, dc.getFontHeight(font)) - 16;
         var max = dc.getWidth() * 0.40;
         if (hc > max) { hc = max; }
+        // Tronque le libellé s'il chevauche la valeur.
+        var room = 2 * hc - dc.getTextWidthInPixels(value, font) - 8;
+        if (dc.getTextWidthInPixels(label, font) > room) {
+            while (label.length() > 2 && dc.getTextWidthInPixels(label + ".", font) > room) {
+                label = label.substring(0, label.length() - 1);
+            }
+            label += ".";
+        }
         text(dc, cx - hc, y, font, GRAY, label, LEFT);
         text(dc, cx + hc, y, font, color, value, RIGHT);
     }

@@ -3,11 +3,14 @@
 Application Connect IQ (langage Monkey C) pour **Fenix 8 Solar 51 mm**.
 Elle lit les données santé de la montre, les résume dans un tableau de bord
 et donne des conseils pratiques accompagnés d'un hadith authentique ou d'un
-verset, avec sa référence.
+verset, avec sa référence. **Les conseils sont en arabe** par défaut
+(le français reste disponible dans les réglages).
 
 ![Aperçu des écrans](docs/apercu.png)
 
-*(maquette aux proportions de l'écran 280×280 ; le rendu réel utilise les polices Garmin)*
+![Conseils en arabe et page des données](docs/apercu-arabe.png)
+
+*(maquettes aux proportions de l'écran 280×280 ; le rendu réel utilise les polices Garmin)*
 
 ## Les écrans
 
@@ -20,8 +23,18 @@ conseils liés à la page affichée. RETOUR quitte l'application.
 | **Sommeil** | Score de la nuit, recharge Body Battery, FC nocturne (moyenne et minimum), stress nocturne, fenêtre de sommeil, **coucher idéal** calculé à partir d'Isha, de Fajr et de ton objectif de sommeil |
 | **Coeur & stress** | FC actuelle, FC de repos comparée à ta moyenne sur 7 jours, Body Battery, stress, SpO2, respiration |
 | **Activité** | Pas et objectif, minutes intensives de la semaine (comparées au prorata du jour), calories, étages, distance, temps de récupération |
+| **Plus de données** | VO2max (course / vélo), VFC (HRV) si la montre la publie, minutes intensives du jour, pas moyens sur 7 jours, température, pression, altitude. **START** ouvre la liste **Toutes les données** |
 | **Prières** | Les 5 prières et le Shourouq, le **milieu de la nuit** (fin du temps conseillé pour Isha) et le **début du dernier tiers** (qiyam) |
-| **Conseils** | Les conseils du jour, triés selon tes données |
+| **Conseils** | Les conseils du jour, triés selon tes données (en arabe, de droite à gauche) |
+
+### Toutes les données
+Depuis la page *Plus de données*, START ouvre une liste défilante (HAUT/BAS) de
+**tout ce que la montre donne à une application** : une quarantaine de valeurs
+lues directement (activité, profil, capteurs, historiques), puis **chaque
+valeur publiée par la montre** sous forme de « complication », marquée `»`.
+Selon le firmware, on y trouve par exemple le score de sommeil Garmin, la VFC,
+l'état d'entraînement, l'acclimatation, les calories actives, etc. Sakina ne
+choisit pas : elle affiche tout ce que la montre publie.
 
 Chaque conseil comporte deux écrans : le **constat santé** (avec tes chiffres),
 puis la **Sunnah** et sa référence (Bukhari, Muslim, Abu Dawud, Tirmidhi, ou
@@ -42,9 +55,10 @@ stress et la prochaine prière.
 
 ## Le sommeil : ce que la montre permet vraiment
 
-Garmin **ne donne pas accès au score de sommeil ni aux phases** (profond, léger,
-paradoxal) aux applications Connect IQ. Seule l'application Garmin Connect y a
-accès. Sakina **estime** donc la nuit à partir de ce qu'elle peut lire, sur la
+Garmin **ne donne pas accès aux phases de sommeil** (profond, léger, paradoxal)
+aux applications Connect IQ. Le **score de sommeil Garmin** n'est lisible que si
+le firmware le publie en complication : dans ce cas, Sakina l'utilise tel quel
+(la page Sommeil affiche « score Garmin »). Sinon, Sakina **estime** la nuit à partir de ce qu'elle peut lire, sur la
 fenêtre « heure de coucher → heure de réveil » de ton profil utilisateur
 (Garmin Connect > Profil > Heures de sommeil) :
 
@@ -86,10 +100,16 @@ Branche la Fenix 8 en USB et copie `bin/Sakina.prg` dans le dossier
 ### 4. Réglages
 Sur le téléphone : Garmin Connect > Appareil > Applications Connect IQ >
 Sakina > Réglages.
+- **Langue des conseils** : arabe (par défaut) ou français.
 - **Méthode de calcul** : Ligue Islamique Mondiale (par défaut), Umm al-Qura, UOIF, Maroc, Égypte, ISNA.
 - **Asr** : majorité des savants (ombre = 1×) ou hanafite (2×).
 - **Objectif de sommeil** : 5 à 10 h.
 - **Position manuelle** : latitude et longitude, si tu ne veux pas utiliser le GPS.
+
+> **Police arabe.** L'affichage de l'arabe dépend des polices de la montre.
+> Si des carrés apparaissent à la place des lettres, mets la langue de la
+> montre en arabe (les polices arabes sont alors chargées) ou choisis le
+> français dans les réglages de Sakina.
 
 Sans position manuelle, Sakina prend la position de la dernière activité,
 puis le GPS, puis la météo, et garde la dernière position connue.
@@ -118,9 +138,11 @@ source/
   SakinaApp.mc     point d'entrée (application + aperçu)
   HealthModel.mc   lecture des capteurs, analyse de la nuit, scores
   Prayer.mc        calcul astronomique des prières, milieu et dernier tiers de la nuit
-  Advice.mc        moteur de conseils (santé + Sunnah + références)
-  MainView.mc      tableau de bord (6 pages) et navigation
+  Advice.mc        moteur de conseils (choix selon tes données)
+  AdviceText.mc    textes des conseils en arabe et en français, avec références
+  MainView.mc      tableau de bord (7 pages) et navigation
   AdviceView.mc    lecture des conseils (santé puis Sunnah)
+  AllDataView.mc   liste de toutes les données, complications comprises
   Glance.mc        aperçu dans la liste des widgets
   UI.mc            anneaux, lignes, retour à la ligne adapté à l'écran rond
   Loc.mc, Cfg.mc   position et réglages

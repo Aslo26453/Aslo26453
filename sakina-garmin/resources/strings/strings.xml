@@ -1,6 +1,10 @@
 <strings>
     <string id="AppName">Sakina</string>
 
+    <string id="SetLang">Langue des conseils</string>
+    <string id="LangAr">العربية (arabe)</string>
+    <string id="LangFr">Français</string>
+
     <string id="SetMethod">Méthode de calcul des prières</string>
     <string id="M0">Ligue Islamique Mondiale (18° / 17°)</string>
     <string id="M1">Umm al-Qura (18,5° / Isha +90 min)</string>

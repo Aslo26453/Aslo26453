@@ -4,9 +4,9 @@ import Toybox.Position;
 import Toybox.Timer;
 import Toybox.WatchUi;
 
-// Tableau de bord : 6 pages (HAUT/BAS ou balayage), START = conseils de la page.
+// Tableau de bord : 7 pages (HAUT/BAS ou balayage), START = conseils de la page.
 class MainView extends WatchUi.View {
-    const PAGES = 6;
+    const PAGES = 7;
 
     var model;
     var pt = null;      // horaires de prière du jour
@@ -80,6 +80,7 @@ class MainView extends WatchUi.View {
             case 2: return [Advice.CAT_HEART, Advice.CAT_STRESS];
             case 3: return [Advice.CAT_ACT];
             case 4: return [Advice.CAT_NIGHT, Advice.CAT_SLEEP];
+            case 5: return [Advice.CAT_HEART];
             default: return null;
         }
     }
@@ -92,6 +93,7 @@ class MainView extends WatchUi.View {
             case 2: drawHeart(dc); break;
             case 3: drawActivity(dc); break;
             case 4: drawPrayers(dc); break;
+            case 5: drawMore(dc); break;
             default: drawAdviceList(dc); break;
         }
         UI.dots(dc, PAGES, page);
@@ -151,7 +153,7 @@ class MainView extends WatchUi.View {
 
         UI.title(dc, h * 0.10, "SOMMEIL");
         UI.text(dc, cx, h * 0.16, Graphics.FONT_XTINY, UI.GRAY,
-            m.nightOngoing ? "nuit en cours" : "nuit dernière (estimée)", UI.CENTER);
+            m.sleepFromGarmin ? "score Garmin" : (m.nightOngoing ? "nuit en cours (estimée)" : "nuit dernière (estimée)"), UI.CENTER);
 
         var cy = (h * 0.31).toNumber();
         var r = (w * 0.11).toNumber();
@@ -268,6 +270,37 @@ class MainView extends WatchUi.View {
         }
     }
 
+    // ------------------------------------------------------------- Plus de données
+
+    private function drawMore(dc as Graphics.Dc) as Void {
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var cx = w / 2;
+        var m = model;
+
+        UI.title(dc, h * 0.10, "PLUS DE DONNÉES");
+        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
+        var y = h * 0.21;
+        var vo2 = UI.str(m.vo2Run);
+        if (m.vo2Bike != null) { vo2 += " / " + m.vo2Bike; }
+        UI.row(dc, y, "VO2max", vo2, 0x55FF55);
+        y += step;
+        UI.row(dc, y, "VFC (HRV)", (m.garminHrv != null) ? m.garminHrv + " ms" : "--", UI.WHITE);
+        y += step;
+        UI.row(dc, y, "Intensité jour", (m.imDay != null) ? m.imDay + " min" : "--", UI.WHITE);
+        y += step;
+        UI.row(dc, y, "Pas moy. 7 j", UI.kfmt(m.steps7), UI.WHITE);
+        y += step;
+        UI.row(dc, y, "Température", (m.tempC != null) ? m.tempC.format("%.1f") + " °C" : "--", UI.WHITE);
+        y += step;
+        UI.row(dc, y, "Pression", (m.pressureHpa != null) ? m.pressureHpa + " hPa" : "--", UI.WHITE);
+        y += step;
+        UI.row(dc, y, "Altitude", (m.elevM != null) ? m.elevM + " m" : "--", UI.WHITE);
+
+        var n = AllDataView.collect(m).size();
+        UI.text(dc, cx, h * 0.86, Graphics.FONT_XTINY, UI.GOLD, "START : tout (" + n + " valeurs)", UI.CENTER);
+    }
+
     // ------------------------------------------------------------- Conseils
 
     private function drawAdviceList(dc as Graphics.Dc) as Void {
@@ -277,6 +310,7 @@ class MainView extends WatchUi.View {
         UI.title(dc, h * 0.12, "CONSEILS DU JOUR");
 
         var list = Advice.build(model, pt, null);
+        var rtl = Advice.isArabic();
         var n = (list.size() < 4) ? list.size() : 4;
         var step = h * 0.13;
         var y = h * 0.29;
@@ -285,11 +319,15 @@ class MainView extends WatchUi.View {
             var hc = UI.halfChord(dc, y, dc.getFontHeight(Graphics.FONT_TINY)) - 18;
             var max = w * 0.38;
             if (hc > max) { hc = max; }
-            dc.setColor(Advice.CAT_COLORS[a[0]], Graphics.COLOR_TRANSPARENT);
-            dc.fillCircle(cx - hc + 4, y, 4);
             var tf = (dc.getTextWidthInPixels(a[1], Graphics.FONT_TINY) > 2 * hc - 14) ? Graphics.FONT_XTINY : Graphics.FONT_TINY;
-            UI.text(dc, cx - hc + 14, y - h * 0.025, tf, UI.WHITE, a[1], UI.LEFT);
-            UI.text(dc, cx - hc + 14, y + h * 0.035, Graphics.FONT_XTINY, Advice.CAT_COLORS[a[0]], Advice.CAT_NAMES[a[0]], UI.LEFT);
+            // Arabe : lecture de droite à gauche, la puce passe à droite.
+            var dotX = rtl ? cx + hc - 4 : cx - hc + 4;
+            var tx = rtl ? cx + hc - 14 : cx - hc + 14;
+            var just = rtl ? UI.RIGHT : UI.LEFT;
+            dc.setColor(Advice.CAT_COLORS[a[0]], Graphics.COLOR_TRANSPARENT);
+            dc.fillCircle(dotX, y, 4);
+            UI.text(dc, tx, y - h * 0.025, tf, UI.WHITE, a[1], just);
+            UI.text(dc, tx, y + h * 0.035, Graphics.FONT_XTINY, Advice.CAT_COLORS[a[0]], Advice.catName(a[0]), just);
             y += step;
         }
         UI.text(dc, cx, h * 0.86, Graphics.FONT_XTINY, UI.GRAY, "START : lire les conseils", UI.CENTER);
@@ -315,6 +353,11 @@ class MainDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() as Boolean {
+        if (_view.page == 5) {
+            var dv = new AllDataView(_view.model);
+            WatchUi.pushView(dv, new AllDataDelegate(dv), WatchUi.SLIDE_LEFT);
+            return true;
+        }
         var list = Advice.build(_view.model, _view.pt, _view.focus());
         var v = new AdviceView(list);
         WatchUi.pushView(v, new AdviceDelegate(v), WatchUi.SLIDE_LEFT);

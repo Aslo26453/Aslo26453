@@ -41,7 +41,7 @@ class KhatamView extends WatchUi.WatchFace {
     // ---- settings
     var sStyle = 0;
     var sColor = 0; var sOrnament = true; var sSlots = [4, 7, 2, 3, 1, 5, 9, 8];
-    var sMethod = 0; var sHanafi = false; var sAdj = [0, 0, 0, 0, 0]; var sHijriAdj = 0;
+    var sMethod = 7; var sHanafi = false; var sAdj = [0, 0, 0, 0, 0]; var sHijriAdj = 0;
     var sLat = 0.0; var sLng = 0.0;
     var sAlertBefore = true; var sAlertMin = 10; var sAlertAtTime = true; var sAlertFor = [true, true, true, true, true];
     var sNotifSecs = 10;
@@ -116,7 +116,7 @@ class KhatamView extends WatchUi.WatchFace {
         sOrnament = pbool("Ornament", true);
         var defs = [4, 7, 2, 3, 1, 5, 9, 8];
         for (var i = 0; i < 8; i++) { sSlots[i] = clampi(pnum("Slot" + i, defs[i]), 0, 9); }
-        sMethod = clampi(pnum("Method", 0), 0, 13);
+        sMethod = clampi(pnum("Method", 7), 0, 13);
         sHanafi = pnum("Asr", 0) == 1;
         var pn = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
         for (var i = 0; i < 5; i++) {

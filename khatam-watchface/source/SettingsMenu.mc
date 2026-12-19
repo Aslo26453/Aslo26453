@@ -90,7 +90,7 @@ module KSettings {
 
     // Position of the stored value in the entry's option list.
     function index(spec) {
-        var v = value(spec[0], 0);
+        var v = value(spec[0], (spec[0].equals("Method")) ? 7 : 0);
         var opts = spec[3];
         if (spec[2] == 0) {
             return (v instanceof Lang.Number && v >= 0 && v < opts.size()) ? v : 0;

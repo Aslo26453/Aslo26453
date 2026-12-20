@@ -1,0 +1,9 @@
+bin/
+*.prg
+*.iq
+developer_key*
+*.der
+*.pem
+
+# Fichier compilé publié pour le téléchargement
+!dist/Sakina.prg

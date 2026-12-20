@@ -1,0 +1,9 @@
+<properties>
+    <property id="adviceLang" type="number">0</property>
+    <property id="calcMethod" type="number">0</property>
+    <property id="asrMethod" type="number">0</property>
+    <property id="sleepGoal" type="number">8</property>
+    <property id="manualLocation" type="boolean">false</property>
+    <property id="latitude" type="float">0.0</property>
+    <property id="longitude" type="float">0.0</property>
+</properties>

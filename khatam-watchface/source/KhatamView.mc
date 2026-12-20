@@ -49,7 +49,7 @@ class KhatamView extends WatchUi.WatchFace {
     var sAlertBefore = true; var sAlertMin = 10; var sAlertAtTime = true; var sAlertFor = [true, true, true, true, true];
     var sNotifSecs = 10;
     var sAzkar = true; var sAzkarFreq = 1; var sAzTypes = [true, true, true, false];
-    var sAzkarSeq = false; var sAzkarEnglish = true; var sAzkarNightPause = true;
+    var sAzkarBand = true; var sAzkarSeq = false; var sAzkarEnglish = true; var sAzkarNightPause = true;
     var sNightMode = 1; var sNightStart = 22; var sNightEnd = 6;
 
     // ---- state
@@ -140,6 +140,7 @@ class KhatamView extends WatchUi.WatchFace {
         sAzTypes = [pbool("AzZikr", true), pbool("AzAyah", true), pbool("AzDua", true), pbool("AzHadith", false)];
         sAzkarSeq = pnum("AzkarOrder", 0) == 1;
         sAzkarEnglish = pbool("AzkarEnglish", true);
+        sAzkarBand = pnum("AzkarDisplay", 0) == 0;
         sAzkarNightPause = pbool("AzkarNightPause", true);
         sNightMode = clampi(pnum("NightMode", 1), 0, 3);
         sNightStart = clampi(pnum("NightStart", 22), 0, 23);
@@ -497,7 +498,7 @@ class KhatamView extends WatchUi.WatchFace {
         if (i < 0) { return; }
         doneAzkar = slot; store("da", slot);
         azIndex = i;
-        azBitmap = WatchUi.loadResource(AzkarData.bitmapId(i));
+        azBitmap = WatchUi.loadResource(sAzkarBand ? AzkarData.bandId(i) : AzkarData.bitmapId(i));
         azText = sAzkarEnglish ? WatchUi.loadResource(AzkarData.textId(i)) : null;
         notif = 3; notifUntil = nowSec + sNotifSecs;
     }
@@ -555,10 +556,11 @@ class KhatamView extends WatchUi.WatchFace {
             drawAlertBefore(dc, timeStr, toNext);
         } else if (notif == 2) {
             drawAlertNow(dc, dateStr);
-        } else if (notif == 3 && azBitmap != null) {
+        } else if (notif == 3 && azBitmap != null && !sAzkarBand) {
             drawAzkar(dc, timeStr, nextIdx, toNext);
         } else {
             drawMain(dc, day, dateStr, timeStr, nowMin, nextIdx, nextAt, prevAt, toNext, nowSec);
+            if (notif == 3 && azBitmap != null) { drawAzkarBand(dc, nextIdx, toNext); }
         }
     }
 
@@ -782,6 +784,25 @@ class KhatamView extends WatchUi.WatchFace {
         text(dc, 227, 252, fSmall, "IT'S TIME FOR", soft, Gfx.TEXT_JUSTIFY_CENTER);
         text(dc, 227, 290, fTitle, NAMES[notifPrayer], GOLD, Gfx.TEXT_JUSTIFY_CENTER);
         text(dc, 227, 344, fTitle, hhmm(times[notifPrayer]), IVORY, Gfx.TEXT_JUSTIFY_CENTER);
+    }
+
+    // Zikr shown as a band over the bottom of the face: the time stays visible above it.
+    function drawAzkarBand(dc, nextIdx, toNext) {
+        var top = p(281);
+        dc.setClip(0, top, dc.getWidth(), dc.getHeight() - top);
+        dc.setColor(0x072A20, Gfx.COLOR_TRANSPARENT);
+        dc.fillCircle(cx, cy, p(226));
+        dc.clearClip();
+        dc.setColor(GOLD, Gfx.COLOR_TRANSPARENT);
+        dc.setPenWidth(p(2));
+        dc.drawLine(p(30), top, p(424), top);
+        diamond(dc, cx, top, p(6));
+        if (times != null) {
+            row(dc, 227, 308, [[NAMES[nextIdx], fSlot, GOLD], ["in", fSmall, 0xB9C4B4], [left(toNext), fSlot, 0x7FE7EC]], 7);
+        }
+        var bmp = azBitmap;
+        if (bmp has :get) { bmp = bmp.get(); }
+        if (bmp != null) { dc.drawBitmap(cx - bmp.getWidth() / 2, p(372) - bmp.getHeight() / 2, bmp); }
     }
 
     function drawAzkar(dc, timeStr, nextIdx, toNext) {

@@ -1,28 +1,54 @@
 <drawables>
     <bitmap id="Az0" filename="az0.png" />
+    <bitmap id="Azb0" filename="azb0.png" />
     <bitmap id="Az1" filename="az1.png" />
+    <bitmap id="Azb1" filename="azb1.png" />
     <bitmap id="Az2" filename="az2.png" />
+    <bitmap id="Azb2" filename="azb2.png" />
     <bitmap id="Az3" filename="az3.png" />
+    <bitmap id="Azb3" filename="azb3.png" />
     <bitmap id="Az4" filename="az4.png" />
+    <bitmap id="Azb4" filename="azb4.png" />
     <bitmap id="Az5" filename="az5.png" />
+    <bitmap id="Azb5" filename="azb5.png" />
     <bitmap id="Az6" filename="az6.png" />
+    <bitmap id="Azb6" filename="azb6.png" />
     <bitmap id="Az7" filename="az7.png" />
+    <bitmap id="Azb7" filename="azb7.png" />
     <bitmap id="Az8" filename="az8.png" />
+    <bitmap id="Azb8" filename="azb8.png" />
     <bitmap id="Az9" filename="az9.png" />
+    <bitmap id="Azb9" filename="azb9.png" />
     <bitmap id="Az10" filename="az10.png" />
+    <bitmap id="Azb10" filename="azb10.png" />
     <bitmap id="Az11" filename="az11.png" />
+    <bitmap id="Azb11" filename="azb11.png" />
     <bitmap id="Az12" filename="az12.png" />
+    <bitmap id="Azb12" filename="azb12.png" />
     <bitmap id="Az13" filename="az13.png" />
+    <bitmap id="Azb13" filename="azb13.png" />
     <bitmap id="Az14" filename="az14.png" />
+    <bitmap id="Azb14" filename="azb14.png" />
     <bitmap id="Az15" filename="az15.png" />
+    <bitmap id="Azb15" filename="azb15.png" />
     <bitmap id="Az16" filename="az16.png" />
+    <bitmap id="Azb16" filename="azb16.png" />
     <bitmap id="Az17" filename="az17.png" />
+    <bitmap id="Azb17" filename="azb17.png" />
     <bitmap id="Az18" filename="az18.png" />
+    <bitmap id="Azb18" filename="azb18.png" />
     <bitmap id="Az19" filename="az19.png" />
+    <bitmap id="Azb19" filename="azb19.png" />
     <bitmap id="Az20" filename="az20.png" />
+    <bitmap id="Azb20" filename="azb20.png" />
     <bitmap id="Az21" filename="az21.png" />
+    <bitmap id="Azb21" filename="azb21.png" />
     <bitmap id="Az22" filename="az22.png" />
+    <bitmap id="Azb22" filename="azb22.png" />
     <bitmap id="Az23" filename="az23.png" />
+    <bitmap id="Azb23" filename="azb23.png" />
     <bitmap id="Az24" filename="az24.png" />
+    <bitmap id="Azb24" filename="azb24.png" />
     <bitmap id="Az25" filename="az25.png" />
+    <bitmap id="Azb25" filename="azb25.png" />
 </drawables>

@@ -67,6 +67,7 @@ module KSettings {
                 ["AzAyah", "Ayah", 1, null],
                 ["AzDua", "Dua", 1, null],
                 ["AzHadith", "Hadith", 1, null],
+                ["AzkarDisplay", "Display", 0, ["Band at the bottom", "Full screen"]],
                 ["AzkarOrder", "Order", 0, ["Random", "In sequence"]],
                 ["AzkarEnglish", "English translation", 1, null],
                 ["AzkarNightPause", "Pause in night mode", 1, null]

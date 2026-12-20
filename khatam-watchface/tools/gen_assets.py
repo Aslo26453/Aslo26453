@@ -101,11 +101,12 @@ AZKAR = [
 IVORY = (246, 235, 203)
 MAXW, MAXH = 350, 142
 
-def wrap(text, f):
+def wrap(text, f, maxw=None):
+    maxw = maxw or MAXW
     words, lines, cur = text.split(' '), [], ''
     for w in words:
         t = (cur + ' ' + w).strip()
-        if f.getlength(t, direction='rtl', language='ar') <= MAXW or not cur:
+        if f.getlength(t, direction='rtl', language='ar') <= maxw or not cur:
             cur = t
         else:
             lines.append(cur); cur = w
@@ -126,6 +127,22 @@ def azkar_image(text):
         d.text(((im.width - w) / 2, i * lh + lh / 2), ln, font=f, fill=IVORY + (255,), anchor='lm', direction='rtl', language='ar')
     return im
 
+# small version for the band at the bottom of the face: at most 2 lines, 300 px wide
+BANDW = 300
+def band_image(text):
+    for size in (30, 28, 26, 24, 22, 20):
+        f = font(NASKH, size, 700)
+        lines = wrap(text, f, BANDW)
+        if len(lines) <= 2:
+            break
+    lh = int(size * 1.45)
+    im = Image.new('RGBA', (BANDW + 6, len(lines) * lh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for i, ln in enumerate(lines):
+        w = f.getlength(ln, direction='rtl', language='ar')
+        d.text(((im.width - w) / 2, i * lh + lh / 2), ln, font=f, fill=IVORY + (255,), anchor='lm', direction='rtl', language='ar')
+    return im
+
 for old in os.listdir(AZ):
     os.remove(os.path.join(AZ, old))
 xml = ['<drawables>']
@@ -133,6 +150,8 @@ strs = ['<strings>']
 for i, (t, ar, en) in enumerate(AZKAR):
     azkar_image(ar).save(os.path.join(AZ, 'az%d.png' % i))
     xml.append('    <bitmap id="Az%d" filename="az%d.png" />' % (i, i))
+    band_image(ar).save(os.path.join(AZ, 'azb%d.png' % i))
+    xml.append('    <bitmap id="Azb%d" filename="azb%d.png" />' % (i, i))
     strs.append('    <string id="Az%d">%s</string>' % (i, en.replace('&', '&amp;')))
 xml.append('</drawables>'); strs.append('</strings>')
 open(os.path.join(AZ, 'azkar.xml'), 'w').write('\n'.join(xml) + '\n')
@@ -144,6 +163,8 @@ with open(os.path.join(ROOT, 'source', 'AzkarData.mc'), 'w') as o:
     o.write('    const TYPES = [%s] as Array<Number>;\n' % ', '.join(str(a[0]) for a in AZKAR))
     o.write('    function bitmapId(i as Number) as ResourceId {\n        var ids = [%s] as Array<ResourceId>;\n        return ids[i];\n    }\n'
             % ', '.join('Rez.Drawables.Az%d' % i for i in range(len(AZKAR))))
+    o.write('    function bandId(i as Number) as ResourceId {\n        var ids = [%s] as Array<ResourceId>;\n        return ids[i];\n    }\n'
+            % ', '.join('Rez.Drawables.Azb%d' % i for i in range(len(AZKAR))))
     o.write('    function textId(i as Number) as ResourceId {\n        var ids = [%s] as Array<ResourceId>;\n        return ids[i];\n    }\n}\n'
             % ', '.join('Rez.Strings.Az%d' % i for i in range(len(AZKAR))))
 print('ok', len(AZKAR), 'azkar')

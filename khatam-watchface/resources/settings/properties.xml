@@ -41,4 +41,5 @@
     <property id="NightMode" type="number">1</property>
     <property id="NightStart" type="number">22</property>
     <property id="NightEnd" type="number">6</property>
+    <property id="AzkarDisplay" type="number">0</property>
 </properties>

@@ -112,7 +112,7 @@ module UI {
     }
 
     function title(dc as Graphics.Dc, y, text as String) as Void {
-        fit(dc, y, Graphics.FONT_XTINY, GOLD, text);
+        fit(dc, y, Graphics.FONT_SMALL, GOLD, text);
     }
 
     // Raccourcit s (avec ".") jusqu'à ce qu'il tienne dans maxW pixels.
@@ -163,9 +163,11 @@ module UI {
         if (!L.ar()) { return font; }
         if (!_vReady) {
             _vReady = true;
-            _vx = vec(25);
-            _vt = vec(29);
-            _vs = vec(32);
+            // Tailles pensées pour l'écran 280 px, mises à l'échelle des autres écrans.
+            var k = System.getDeviceSettings().screenWidth / 280.0;
+            _vx = vec((30 * k).toNumber());
+            _vt = vec((34 * k).toNumber());
+            _vs = vec((38 * k).toNumber());
         }
         var v = null;
         if (font == Graphics.FONT_XTINY) { v = _vx; }
@@ -175,10 +177,29 @@ module UI {
     }
 
     // Hauteur d'une ligne de liste (police XTINY ou son équivalent arabe).
-    // La police arabe a de grandes marges haut/bas : on resserre un peu les lignes.
+    // Police des lignes de données : FONT_TINY, lisible sur la montre.
+    const ROWF = Graphics.FONT_TINY;
+
+    // Hauteur d'une ligne de données. La police arabe a de grandes marges haut/bas :
+    // on resserre un peu les lignes.
     function lh(dc as Graphics.Dc) {
-        var hgt = dc.getFontHeight(f(Graphics.FONT_XTINY));
-        return L.ar() ? (hgt * 0.82).toNumber() : hgt;
+        var hgt = dc.getFontHeight(f(ROWF));
+        return L.ar() ? (hgt * 0.80).toNumber() : hgt - 2;
+    }
+
+    // Dessine les lignes [libellé, valeur, couleur] de yTop à yBottom ; s'arrête à la
+    // dernière qui tient (les plus importantes en premier). Retourne le nombre dessiné.
+    function rows(dc as Graphics.Dc, yTop, yBottom, items as Array) {
+        var step = lh(dc);
+        var y = yTop + step / 2;
+        var n = 0;
+        for (var i = 0; i < items.size(); i++) {
+            if (y + step / 2 > yBottom) { break; }
+            row(dc, y, items[i][0], items[i][1], items[i][2]);
+            y += step;
+            n += 1;
+        }
+        return n;
     }
 
     // Anneau de progression (pct 0..1) démarrant à midi, sens horaire.
@@ -214,7 +235,7 @@ module UI {
 
     // Ligne "libellé ........ valeur" adaptée à la courbure de l'écran.
     function row(dc as Graphics.Dc, y, label as String, value as String, color) as Void {
-        var font = Graphics.FONT_XTINY;
+        var font = ROWF;
         var cx = dc.getWidth() / 2;
         var hc = halfChord(dc, y, dc.getFontHeight(f(font))) - 16;
         var max = dc.getWidth() * 0.40;

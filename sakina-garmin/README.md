@@ -10,7 +10,7 @@ verset, avec sa référence. **Les conseils sont en arabe** par défaut
 
 ![Interface et conseils en arabe dans le simulateur](docs/simulateur-ar.png)
 
-**Langue** : réglage « Langue / اللغة » dans Garmin Connect (Connect IQ > Sakina > Réglages).
+**Langue** : sur la montre, dans Sakina, **maintiens le bouton UP (bouton du milieu à gauche)** → menu **Réglages** → **Langue**.
 Arabe par défaut pour toute l'interface (police Noto Naskh Arabic de la montre, lecture de
 droite à gauche) et les conseils ; français en option.
 
@@ -132,20 +132,29 @@ Branche la Fenix 8 en USB et copie `bin/Sakina.prg` dans le dossier
 > les tailles d'écran rondes.
 
 ### 4. Réglages
-Sur le téléphone : Garmin Connect > Appareil > Applications Connect IQ >
-Sakina > Réglages.
-- **Langue des conseils** : arabe (par défaut) ou français.
+**Sur la montre** (le plus simple) : ouvre Sakina, puis **maintiens le
+bouton UP** (milieu gauche, comme pour le menu de la montre). Le menu
+**Réglages** s'ouvre : appuie sur START sur une ligne pour changer sa valeur,
+puis BACK pour revenir. L'écran change tout de suite.
+
+![Menu Réglages](docs/reglages.png)
+
+> Une application copiée à la main (.prg) n'a **pas** de page de réglages
+> dans Garmin Connect : cette page n'existe que pour les applications
+> installées depuis le Connect IQ Store. C'est pour ça que les réglages sont
+> dans la montre.
+
+Réglages disponibles :
+- **Langue** (interface et conseils) : arabe (par défaut) ou français.
 - **Méthode de calcul** : Ligue Islamique Mondiale (par défaut), Umm al-Qura, UOIF, Maroc, Égypte, ISNA.
 - **Asr** : majorité des savants (ombre = 1×) ou hanafite (2×).
 - **Objectif de sommeil** : 5 à 10 h.
-- **Position manuelle** : latitude et longitude, si tu ne veux pas utiliser le GPS.
+- **Position manuelle** : latitude et longitude (seulement via Garmin Connect si l'app vient du Store ; sinon la position GPS de la dernière activité est utilisée).
 
 > **Police arabe.** Les titres, hadiths, références et libellés sont dessinés
 > avec la police **Amiri** (naskh classique), intégrée à l'application sous
 > forme d'images : ils s'affichent de la même façon sur toutes les montres.
-> Seul le conseil santé, qui contient tes valeurs du jour, utilise la police
-> de la montre. Si des carrés y apparaissent, mets la montre en arabe ou
-> choisis le français dans les réglages de Sakina.
+> Le reste du texte arabe utilise la police Noto Naskh Arabic de la montre.
 
 Sans position manuelle, Sakina prend la position de la dernière activité,
 puis le GPS, puis la météo, et garde la dernière position connue.

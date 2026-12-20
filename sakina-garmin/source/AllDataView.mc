@@ -83,7 +83,7 @@ class AllDataView extends WatchUi.View {
     function onUpdate(dc as Graphics.Dc) as Void {
         UI.prep(dc);
         var h = dc.getHeight();
-        var step = UI.lh(dc) + 2;
+        var step = UI.lh(dc);
         _visible = ((h * 0.60) / step).toNumber();
         var n = _rows.size();
         var last = (_top + _visible < n) ? _top + _visible : n;

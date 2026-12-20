@@ -1,7 +1,7 @@
 <strings>
     <string id="AppName">Sakina</string>
 
-    <string id="SetLang">Langue des conseils</string>
+    <string id="SetLang">Langue / اللغة (interface et conseils)</string>
     <string id="LangAr">العربية (arabe)</string>
     <string id="LangFr">Français</string>
 

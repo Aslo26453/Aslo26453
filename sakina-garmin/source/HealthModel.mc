@@ -542,10 +542,10 @@ class HealthModel {
 
     static function verdict(score) as String {
         if (score == null) { return "--"; }
-        if (score >= 80) { return "Excellent"; }
-        if (score >= 65) { return "Bon"; }
-        if (score >= 50) { return "Moyen"; }
-        return "Faible";
+        if (score >= 80) { return L.t("Excellent"); }
+        if (score >= 65) { return L.t("Bon"); }
+        if (score >= 50) { return L.t("Moyen"); }
+        return L.t("Faible");
     }
 
     // Coucher conseillé : assez tôt pour dormir l'objectif avant Fajr,

@@ -30,6 +30,8 @@ class SakinaApp extends Application.AppBase {
     }
 
     function onSettingsChanged() as Void {
+        L.reset();
+        UI._vReady = false;
         WatchUi.requestUpdate();
     }
 }

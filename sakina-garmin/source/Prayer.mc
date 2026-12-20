@@ -9,6 +9,16 @@ import Toybox.Time.Gregorian;
 (:glance)
 module Prayer {
     const NAMES = ["Fajr", "Shourouq", "Dhohr", "Asr", "Maghrib", "Isha"];
+    const NAMES_AR = ["الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء"];
+
+    // Interface en arabe (réglage Langue) : noms et durées en arabe.
+    function ar() as Boolean {
+        return Cfg.get("adviceLang", 0) != 1;
+    }
+
+    function name(i) as String {
+        return ar() ? NAMES_AR[i] : NAMES[i];
+    }
     const DEG = 0.017453292519943295d;
 
     // [angle Fajr, angle Isha, minutes Isha après Maghrib (0 = utiliser l'angle)]
@@ -160,8 +170,8 @@ module Prayer {
         if (h == null) { return "--"; }
         if (h < 0) { h += 24; }
         var mins = (h * 60.0d + 0.5d).toNumber();
-        if (mins < 60) { return mins + " min"; }
-        return (mins / 60) + "h" + (mins % 60).format("%02d");
+        if (mins < 60) { return mins + (ar() ? " د" : " min"); }
+        return (mins / 60) + (ar() ? ":" : "h") + (mins % 60).format("%02d");
     }
 
     // Nuit islamique : de Maghrib au Fajr suivant. Retourne [milieu, début du dernier tiers].

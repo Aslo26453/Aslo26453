@@ -8,7 +8,11 @@ verset, avec sa référence. **Les conseils sont en arabe** par défaut
 
 ![Les 7 pages dans le simulateur Garmin (Fenix 8 Solar 51 mm)](docs/simulateur-fr.png)
 
-![Conseils en arabe dans le simulateur](docs/simulateur-ar.png)
+![Interface et conseils en arabe dans le simulateur](docs/simulateur-ar.png)
+
+**Langue** : réglage « Langue / اللغة » dans Garmin Connect (Connect IQ > Sakina > Réglages).
+Arabe par défaut pour toute l'interface (police Noto Naskh Arabic de la montre, lecture de
+droite à gauche) et les conseils ; français en option.
 
 Captures prises dans le simulateur Connect IQ officiel (Fenix 8 Solar 51 mm, position
 Chebli, données simulées). Chaque texte est mesuré à l'exécution et, s'il ne tient pas

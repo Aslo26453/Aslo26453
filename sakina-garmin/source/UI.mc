@@ -32,10 +32,10 @@ module UI {
 
     function stressLabel(v) as String {
         if (v == null) { return "--"; }
-        if (v <= 25) { return "Repos"; }
-        if (v <= 50) { return "Bas"; }
-        if (v <= 75) { return "Moyen"; }
-        return "Élevé";
+        if (v <= 25) { return L.t("Repos"); }
+        if (v <= 50) { return L.t("Bas"); }
+        if (v <= 75) { return L.t("Moyen"); }
+        return L.t("Élevé");
     }
 
     function stressColor(v) as Number {
@@ -117,6 +117,7 @@ module UI {
 
     // Raccourcit s (avec ".") jusqu'à ce qu'il tienne dans maxW pixels.
     function clip(dc as Graphics.Dc, s as String, font, maxW) as String {
+        font = f(font);
         if (dc.getTextWidthInPixels(s, font) <= maxW) {
             return s;
         }
@@ -129,17 +130,55 @@ module UI {
     // Texte centré sur une ligne qui ne dépasse jamais du cercle :
     // passe en FONT_XTINY si besoin, puis raccourcit.
     function fit(dc as Graphics.Dc, y, font, color, s as String) as Void {
-        var avail = 2 * (halfChord(dc, y, dc.getFontHeight(font)) - 6);
-        if (dc.getTextWidthInPixels(s, font) > avail && font != Graphics.FONT_XTINY) {
+        var avail = 2 * (halfChord(dc, y, dc.getFontHeight(f(font))) - 6);
+        if (dc.getTextWidthInPixels(s, f(font)) > avail && font != Graphics.FONT_XTINY) {
             font = Graphics.FONT_XTINY;
-            avail = 2 * (halfChord(dc, y, dc.getFontHeight(font)) - 6);
+            avail = 2 * (halfChord(dc, y, dc.getFontHeight(f(font))) - 6);
         }
         text(dc, dc.getWidth() / 2, y, font, color, clip(dc, s, font, avail), CENTER);
     }
 
     function text(dc as Graphics.Dc, x, y, font, color, s, just) as Void {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, font, s, just);
+        dc.drawText(x, y, f(font), s, just);
+    }
+
+    // Interface en arabe : les polices système n'ont pas les lettres arabes, on les
+    // remplace par la police vectorielle Noto Naskh Arabic du firmware (même rôle, taille proche).
+    var _vx = null;
+    var _vt = null;
+    var _vs = null;
+    var _vReady = false;
+
+    function vec(size) {
+        if (!(Graphics has :getVectorFont)) { return null; }
+        try {
+            return Graphics.getVectorFont({ :face => ["NotoNaskhArabicBold", "NotoNaskhArabicRegular"], :size => size });
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function f(font) {
+        if (!L.ar()) { return font; }
+        if (!_vReady) {
+            _vReady = true;
+            _vx = vec(25);
+            _vt = vec(29);
+            _vs = vec(32);
+        }
+        var v = null;
+        if (font == Graphics.FONT_XTINY) { v = _vx; }
+        else if (font == Graphics.FONT_TINY) { v = _vt; }
+        else if (font == Graphics.FONT_SMALL) { v = _vs; }
+        return (v != null) ? v : font;
+    }
+
+    // Hauteur d'une ligne de liste (police XTINY ou son équivalent arabe).
+    // La police arabe a de grandes marges haut/bas : on resserre un peu les lignes.
+    function lh(dc as Graphics.Dc) {
+        var hgt = dc.getFontHeight(f(Graphics.FONT_XTINY));
+        return L.ar() ? (hgt * 0.82).toNumber() : hgt;
     }
 
     // Anneau de progression (pct 0..1) démarrant à midi, sens horaire.
@@ -177,15 +216,21 @@ module UI {
     function row(dc as Graphics.Dc, y, label as String, value as String, color) as Void {
         var font = Graphics.FONT_XTINY;
         var cx = dc.getWidth() / 2;
-        var hc = halfChord(dc, y, dc.getFontHeight(font)) - 16;
+        var hc = halfChord(dc, y, dc.getFontHeight(f(font))) - 16;
         var max = dc.getWidth() * 0.40;
         if (hc > max) { hc = max; }
         // Tronque le libellé s'il chevauche la valeur.
         value = clip(dc, value, font, hc * 1.2);
-        var room = 2 * hc - dc.getTextWidthInPixels(value, font) - 8;
+        var room = 2 * hc - dc.getTextWidthInPixels(value, f(font)) - 8;
         label = clip(dc, label, font, room);
-        text(dc, cx - hc, y, font, GRAY, label, LEFT);
-        text(dc, cx + hc, y, font, color, value, RIGHT);
+        if (L.ar()) {
+            // Lecture de droite à gauche : libellé à droite, valeur à gauche.
+            text(dc, cx + hc, y, font, GRAY, label, RIGHT);
+            text(dc, cx - hc, y, font, color, value, LEFT);
+        } else {
+            text(dc, cx - hc, y, font, GRAY, label, LEFT);
+            text(dc, cx + hc, y, font, color, value, RIGHT);
+        }
     }
 
     // Points de pagination sur le bord droit.
@@ -226,6 +271,7 @@ module UI {
     // Retourne null si ça déborde (sauf si truncate = true : ajoute "...").
     function wrap(dc as Graphics.Dc, s as String, font, yTop, yBottom, margin, truncate as Boolean) {
         var words = split(s);
+        font = f(font);
         var lh = dc.getFontHeight(font);
         var maxLines = ((yBottom - yTop) / lh).toNumber();
         if (maxLines < 1) { maxLines = 1; }
@@ -276,7 +322,7 @@ module UI {
         if (lines == null) {
             lines = wrap(dc, s, font, yTop, yBottom, margin, true);
         }
-        var lh = dc.getFontHeight(font);
+        var lh = dc.getFontHeight(f(font));
         var y = yTop;
         if (vcenter) {
             y = yTop + ((yBottom - yTop) - lines.size() * lh) / 2;

@@ -107,7 +107,7 @@ class MainView extends WatchUi.View {
         var m = model;
 
         UI.text(dc, cx, h * 0.08, Graphics.FONT_XTINY, UI.GRAY, UI.clock(), UI.CENTER);
-        UI.title(dc, h * 0.145, "ÉTAT DU JOUR");
+        UI.title(dc, h * 0.145, L.t("ÉTAT DU JOUR"));
 
         var cy = (h * 0.385).toNumber();
         var r = (w * 0.17).toNumber();
@@ -121,7 +121,7 @@ class MainView extends WatchUi.View {
         var ly = h * 0.775;
         var colW = w * 0.20;
         var vals = [UI.str(m.sleepScore), UI.str(m.bbNow), UI.str(m.stressNow), UI.kfmt(m.steps)];
-        var labels = ["Nuit", "BB", "Stress", "Pas"];
+        var labels = [L.t("Nuit"), L.t("BB"), L.t("Stress"), L.t("Pas")];
         var colors = [UI.scoreColor(m.sleepScore), UI.scoreColor(m.bbNow), UI.stressColor(m.stressNow),
                       UI.scoreColor((m.steps != null && m.stepGoal != null && m.stepGoal > 0) ? 100 * m.steps / m.stepGoal : null)];
         for (var i = 0; i < 4; i++) {
@@ -135,9 +135,9 @@ class MainView extends WatchUi.View {
         if (ni >= 0) {
             var t = pt[ni];
             // Le compte à rebours est sur la page Prières : ici l'heure seule tient dans le cercle.
-            UI.fit(dc, h * 0.865, Graphics.FONT_XTINY, UI.TEAL, Prayer.NAMES[ni] + " " + Prayer.fmt(t));
+            UI.fit(dc, h * 0.865, Graphics.FONT_XTINY, UI.TEAL, Prayer.name(ni) + " " + Prayer.fmt(t));
         } else {
-            UI.fit(dc, h * 0.865, Graphics.FONT_XTINY, UI.DKGRAY, "START : conseils");
+            UI.fit(dc, h * 0.865, Graphics.FONT_XTINY, UI.DKGRAY, L.t("START : conseils"));
         }
     }
 
@@ -149,31 +149,31 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.12, "SOMMEIL");
+        UI.title(dc, h * 0.12, L.t("SOMMEIL"));
         var col = UI.scoreColor(m.sleepScore);
         // Verdict + contexte sur une ligne : libère la place des 5 lignes du bas.
         UI.fit(dc, h * 0.19, Graphics.FONT_XTINY, col,
-            HealthModel.verdict(m.sleepScore) + " · " + (m.nightOngoing ? "nuit en cours" : "nuit estimée"));
+            HealthModel.verdict(m.sleepScore) + " · " + (m.nightOngoing ? L.t("nuit en cours") : L.t("nuit estimée")));
 
         var cy = (h * 0.325).toNumber();
         var r = (w * 0.095).toNumber();
         UI.ring(dc, cx, cy, r, (w * 0.02).toNumber(), (m.sleepScore != null) ? m.sleepScore / 100.0 : 0, col);
         UI.text(dc, cx, cy, Graphics.FONT_SMALL, UI.WHITE, UI.str(m.sleepScore), UI.CENTER);
 
-        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 1;
+        var step = UI.lh(dc) + 1;
         var y = h * 0.48;
-        var gain = (m.bbGain != null) ? "+" + m.bbGain + " (" + m.bbWake + ")" : "--";
-        UI.row(dc, y, "Recharge BB", gain, UI.scoreColor((m.bbGain != null) ? m.bbGain * 100 / 60 : null));
+        var gain = (m.bbGain != null) ? (L.ar() ? "+" + m.bbGain + " · " + m.bbWake : "+" + m.bbGain + " (" + m.bbWake + ")") : "--";
+        UI.row(dc, y, L.t("Recharge BB"), gain, UI.scoreColor((m.bbGain != null) ? m.bbGain * 100 / 60 : null));
         y += step;
-        var hr = (m.hrNight != null) ? m.hrNight + " (min " + m.hrNightMin + ")" : "--";
-        UI.row(dc, y, "FC nuit", hr, UI.WHITE);
+        var hr = (m.hrNight != null) ? (L.ar() ? m.hrNight + " · " + L.t("min ") + m.hrNightMin : m.hrNight + " (min " + m.hrNightMin + ")") : "--";
+        UI.row(dc, y, L.t("FC nuit"), hr, UI.WHITE);
         y += step;
-        UI.row(dc, y, "Stress nuit", UI.str(m.stressNight), UI.stressColor(m.stressNight));
+        UI.row(dc, y, L.t("Stress nuit"), UI.str(m.stressNight), UI.stressColor(m.stressNight));
         y += step;
-        UI.row(dc, y, "Fenêtre", UI.hhmmFromSec(m.bedSec) + "-" + UI.hhmmFromSec(m.wakeSec), UI.WHITE);
+        UI.row(dc, y, L.t("Fenêtre"), UI.hhmmFromSec(m.bedSec) + "-" + UI.hhmmFromSec(m.wakeSec), UI.WHITE);
         y += step;
         var bed = m.idealBedtime(pt);
-        UI.row(dc, y, "Coucher idéal", (bed != null) ? Prayer.fmt(bed) : "--", UI.GOLD);
+        UI.row(dc, y, L.t("Coucher idéal"), (bed != null) ? Prayer.fmt(bed) : "--", UI.GOLD);
     }
 
     // ------------------------------------------------------------- Coeur & stress
@@ -184,24 +184,24 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.12, "COEUR & STRESS");
+        UI.title(dc, h * 0.12, L.t("COEUR & STRESS"));
         UI.text(dc, cx, h * 0.25, Graphics.FONT_NUMBER_MILD, 0xFF5555, UI.str(m.hrNow), UI.CENTER);
-        UI.text(dc, cx, h * 0.355, Graphics.FONT_XTINY, UI.GRAY, "bpm maintenant", UI.CENTER);
+        UI.text(dc, cx, h * 0.355, Graphics.FONT_XTINY, UI.GRAY, L.t("bpm maintenant"), UI.CENTER);
 
-        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
+        var step = UI.lh(dc) + 2;
         var y = h * 0.46;
         var rest = UI.str(m.restHr);
-        if (m.restHrAvg != null) { rest += " (moy " + m.restHrAvg + ")"; }
+        if (m.restHrAvg != null) { rest += L.ar() ? " · " + L.t("moy ") + m.restHrAvg : " (moy " + m.restHrAvg + ")"; }
         var restCol = (m.restHr != null && m.restHrAvg != null && m.restHr >= m.restHrAvg + 5) ? 0xFFAA00 : UI.WHITE;
-        UI.row(dc, y, "FC repos", rest, restCol);
+        UI.row(dc, y, L.t("FC repos"), rest, restCol);
         y += step;
-        UI.row(dc, y, "Body Battery", UI.str(m.bbNow), UI.scoreColor(m.bbNow));
+        UI.row(dc, y, L.t("Body Battery"), UI.str(m.bbNow), UI.scoreColor(m.bbNow));
         y += step;
-        UI.row(dc, y, "Stress", (m.stressNow != null) ? m.stressNow + " " + UI.stressLabel(m.stressNow) : "--", UI.stressColor(m.stressNow));
+        UI.row(dc, y, L.t("Stress"), (m.stressNow != null) ? m.stressNow + " " + UI.stressLabel(m.stressNow) : "--", UI.stressColor(m.stressNow));
         y += step;
         UI.row(dc, y, "SpO2", (m.spo2 != null) ? m.spo2 + " %" : "--", (m.spo2 != null && m.spo2 < 92) ? 0xFF5555 : UI.WHITE);
         y += step;
-        UI.row(dc, y, "Respiration", (m.resp != null) ? m.resp + " rpm" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Respiration"), (m.resp != null) ? m.resp + " " + L.t("rpm") : "--", UI.WHITE);
     }
 
     // ------------------------------------------------------------- Activité
@@ -212,26 +212,26 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.12, "ACTIVITÉ");
+        UI.title(dc, h * 0.12, L.t("ACTIVITÉ"));
         UI.text(dc, cx, h * 0.24, Graphics.FONT_NUMBER_MILD, UI.WHITE, UI.str(m.steps), UI.CENTER);
         var pct = (m.steps != null && m.stepGoal != null && m.stepGoal > 0) ? m.steps.toFloat() / m.stepGoal : 0;
         UI.bar(dc, cx, h * 0.335, w * 0.5, (h * 0.025).toNumber() + 2, pct, UI.scoreColor(pct * 100));
-        UI.text(dc, cx, h * 0.385, Graphics.FONT_XTINY, UI.GRAY, "pas / " + UI.str(m.stepGoal), UI.CENTER);
+        UI.text(dc, cx, h * 0.385, Graphics.FONT_XTINY, UI.GRAY, L.t("pas / ") + UI.str(m.stepGoal), UI.CENTER);
 
-        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
+        var step = UI.lh(dc) + 2;
         var y = h * 0.48;
         var goal = (m.imWeekGoal != null) ? m.imWeekGoal : 150;
         var exp = m.imExpected();
         var imCol = (m.imWeek != null && m.imWeek >= exp) ? 0x00FF55 : 0xFFAA00;
-        UI.row(dc, y, "Intensité sem.", UI.str(m.imWeek) + "/" + goal + " min", imCol);
+        UI.row(dc, y, L.t("Intensité sem."), UI.str(m.imWeek) + "/" + goal + " " + L.t("min"), imCol);
         y += step;
-        UI.row(dc, y, "Calories", UI.str(m.calories) + " kcal", UI.WHITE);
+        UI.row(dc, y, L.t("Calories"), UI.str(m.calories) + " " + L.t("kcal"), UI.WHITE);
         y += step;
-        UI.row(dc, y, "Étages", UI.str(m.floors), UI.WHITE);
+        UI.row(dc, y, L.t("Étages"), UI.str(m.floors), UI.WHITE);
         y += step;
-        UI.row(dc, y, "Distance", (m.distKm != null) ? m.distKm.format("%.1f") + " km" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Distance"), (m.distKm != null) ? m.distKm.format("%.1f") + " " + L.t("km") : "--", UI.WHITE);
         y += step;
-        UI.row(dc, y, "Récupération", (m.recoveryH != null) ? m.recoveryH + " h" : "--",
+        UI.row(dc, y, L.t("Récupération"), (m.recoveryH != null) ? m.recoveryH + " " + L.t("h") : "--",
             (m.recoveryH != null && m.recoveryH > 24) ? 0xFFAA00 : UI.WHITE);
     }
 
@@ -242,28 +242,28 @@ class MainView extends WatchUi.View {
         var h = dc.getHeight();
         var cx = w / 2;
 
-        UI.title(dc, h * 0.12, "PRIÈRES");
+        UI.title(dc, h * 0.12, L.t("PRIÈRES"));
         if (pt == null) {
-            UI.para(dc, "Position inconnue. Fais un relevé GPS (lance une activité en extérieur) ou saisis latitude/longitude dans les réglages Connect IQ.",
+            UI.para(dc, L.t("Position inconnue. Fais un relevé GPS (lance une activité en extérieur) ou saisis latitude/longitude dans les réglages Connect IQ."),
                 [Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.22, h * 0.82, 14, UI.WHITE, true);
             return;
         }
 
         var ni = Prayer.nextIndex(pt);
-        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 1;
+        var step = UI.lh(dc) + 1;
         var y = h * 0.20;
         for (var i = 0; i < 6; i++) {
             var col = (i == ni) ? UI.GOLD : ((i == 1) ? UI.DKGRAY : UI.WHITE);
-            UI.row(dc, y, ((i == ni) ? "> " : "") + Prayer.NAMES[i], Prayer.fmt(pt[i]), col);
+            UI.row(dc, y, ((i == ni && !L.ar()) ? "> " : "") + Prayer.name(i), Prayer.fmt(pt[i]), col);
             y += step;
         }
         var nt = Prayer.night(pt);
         y += 3;
-        UI.row(dc, y, "Milieu de la nuit", Prayer.fmt(nt[0]), UI.TEAL);
+        UI.row(dc, y, L.t("Milieu de la nuit"), Prayer.fmt(nt[0]), UI.TEAL);
         y += step;
-        UI.row(dc, y, "Dernier tiers", Prayer.fmt(nt[1]), 0xAA55FF);
+        UI.row(dc, y, L.t("Dernier tiers"), Prayer.fmt(nt[1]), 0xAA55FF);
         if (ni >= 0) {
-            UI.fit(dc, h * 0.88, Graphics.FONT_XTINY, UI.GOLD, "dans " + Prayer.fmtDur(pt[ni] - Prayer.nowHours()));
+            UI.fit(dc, h * 0.88, Graphics.FONT_XTINY, UI.GOLD, L.t("dans ") + Prayer.fmtDur(pt[ni] - Prayer.nowHours()));
         }
     }
 
@@ -275,27 +275,27 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.12, "AUTRES DONNÉES");
-        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
+        UI.title(dc, h * 0.12, L.t("AUTRES DONNÉES"));
+        var step = UI.lh(dc) + 2;
         var y = h * 0.21;
         var vo2 = UI.str(m.vo2Run);
         if (m.vo2Bike != null) { vo2 += " / " + m.vo2Bike; }
         UI.row(dc, y, "VO2max", vo2, 0x55FF55);
         y += step;
-        UI.row(dc, y, "Dénivelé +", (m.metersUp != null) ? m.metersUp.toNumber() + " m" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Dénivelé +"), (m.metersUp != null) ? m.metersUp.toNumber() + " " + L.t("m") : "--", UI.WHITE);
         y += step;
-        UI.row(dc, y, "Intensité jour", (m.imDay != null) ? m.imDay + " min" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Intensité jour"), (m.imDay != null) ? m.imDay + " " + L.t("min") : "--", UI.WHITE);
         y += step;
-        UI.row(dc, y, "Pas moy. 7 j", UI.kfmt(m.steps7), UI.WHITE);
+        UI.row(dc, y, L.t("Pas moy. 7 j"), UI.kfmt(m.steps7), UI.WHITE);
         y += step;
-        UI.row(dc, y, "Température", (m.tempC != null) ? m.tempC.format("%.1f") + " °C" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Température"), (m.tempC != null) ? m.tempC.format("%.1f") + " °C" : "--", UI.WHITE);
         y += step;
-        UI.row(dc, y, "Pression", (m.pressureHpa != null) ? m.pressureHpa + " hPa" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Pression"), (m.pressureHpa != null) ? m.pressureHpa + " hPa" : "--", UI.WHITE);
         y += step;
-        UI.row(dc, y, "Altitude", (m.elevM != null) ? m.elevM + " m" : "--", UI.WHITE);
+        UI.row(dc, y, L.t("Altitude"), (m.elevM != null) ? m.elevM + " " + L.t("m") : "--", UI.WHITE);
 
         var n = AllDataView.collect(m).size();
-        UI.fit(dc, h * 0.845, Graphics.FONT_XTINY, UI.GOLD, "START : " + n + " valeurs");
+        UI.fit(dc, h * 0.845, Graphics.FONT_XTINY, UI.GOLD, "START : " + n + " " + L.t("valeurs"));
     }
 
     // ------------------------------------------------------------- Conseils
@@ -304,7 +304,7 @@ class MainView extends WatchUi.View {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;
-        UI.title(dc, h * 0.12, "CONSEILS");
+        UI.title(dc, h * 0.12, L.t("CONSEILS"));
 
         var list = Advice.build(model, pt, null);
         var rtl = Advice.isArabic();
@@ -341,7 +341,7 @@ class MainView extends WatchUi.View {
             }
             y += step;
         }
-        UI.fit(dc, h * 0.845, Graphics.FONT_XTINY, UI.GRAY, "START : lire");
+        UI.fit(dc, h * 0.845, Graphics.FONT_XTINY, UI.GRAY, L.t("START : lire"));
     }
 }
 

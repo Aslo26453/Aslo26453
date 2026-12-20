@@ -62,7 +62,8 @@ module Advice {
         var evening = (pt != null) ? (now >= pt[4] || now < pt[0]) : (now >= 19 || now < 5);
 
         var sleep = m.sleepScore;
-        var poorSleep = (sleep != null && sleep < 60) || (m.bbGain != null && m.bbGain < 30);
+        var rq = m.rechargeQuality();
+        var poorSleep = (sleep != null && sleep < 60) || (rq != null && rq < 0.5);
         var lowEnergy = (m.bbNow != null && m.bbNow < 35);
         // Stress retenu : la plus haute des deux mesures disponibles (maintenant, nuit).
         var stress = m.stressNow;
@@ -74,7 +75,8 @@ module Advice {
         var lowAct = (act != null && act < 0.5);
         var bed = m.idealBedtime(pt);
         var goalMin = Cfg.get("sleepGoal", 8).toFloat() * 60.0;
-        var shortMin = (m.nightMin > 0) ? goalMin - m.nightMin : null;  // minutes manquantes
+        // Minutes manquantes : seulement une fois la nuit terminée.
+        var shortMin = (!m.nightOngoing && m.nightMin > 0) ? goalMin - m.nightMin : null;
         var wakeLate = (pt != null && m.wakeSec / 3600.0 > pt[1] - 0.25);
 
         // Chaque conseil n'apparaît que si une mesure le justifie.
@@ -106,7 +108,7 @@ module Advice {
         if (lowEnergy) {
             add(list, CAT_GEN, :lowEnergy, [m.bbNow], 85 - m.bbNow);
         }
-        if (morning && (poorSleep || wakeLate || (m.bbNow != null && m.bbNow < 50))) {
+        if (morning && m.bbNow != null && (poorSleep || wakeLate || m.bbNow < 50)) {
             add(list, CAT_GEN, :morning, [m.bbNow], 45);
         }
 
@@ -130,7 +132,7 @@ module Advice {
         }
 
         // Activité
-        if (lowAct) {
+        if (lowAct && m.steps != null && m.stepGoal != null) {
             add(list, CAT_ACT, :lowAct, [m.steps, m.stepGoal], 60 - (act * 40).toNumber());
             if (m.steps7 != null && m.stepGoal != null && m.steps7 < m.stepGoal) {
                 add(list, CAT_ACT, :mosque, [m.steps7], 35);
@@ -138,14 +140,14 @@ module Advice {
         } else if (act != null && act >= 1.0) {
             add(list, CAT_ACT, :regular, [m.steps, m.imWeek], 20);
         }
-        if ((m.imDay != null && m.imDay >= 30) || (act != null && act >= 1.0)) {
+        if (m.imDay != null && m.steps != null && (m.imDay >= 30 || (act != null && act >= 1.0))) {
             add(list, CAT_GEN, :drink, [m.imDay, m.steps], 25);
         }
 
         // Nuit
         var nt = Prayer.night(pt);
         if (nt != null) {
-            if ((poorSleep || lowEnergy) && evening) {
+            if ((poorSleep || lowEnergy) && evening && m.bbNow != null) {
                 add(list, CAT_NIGHT, :witr, [m.bbNow], 55);
             } else if (!poorSleep && sleep != null && sleep >= 75 && m.bbNow != null && m.bbNow >= 50) {
                 add(list, CAT_NIGHT, :lastThird, [Prayer.fmt(nt[1]), sleep], 30);

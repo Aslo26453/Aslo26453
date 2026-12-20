@@ -80,7 +80,6 @@ class MainView extends WatchUi.View {
             case 2: return [Advice.CAT_HEART, Advice.CAT_STRESS];
             case 3: return [Advice.CAT_ACT];
             case 4: return [Advice.CAT_NIGHT, Advice.CAT_SLEEP];
-            case 5: return [Advice.CAT_HEART];
             default: return null;
         }
     }
@@ -108,14 +107,14 @@ class MainView extends WatchUi.View {
         var m = model;
 
         UI.text(dc, cx, h * 0.08, Graphics.FONT_XTINY, UI.GRAY, UI.clock(), UI.CENTER);
-        UI.title(dc, h * 0.155, "ÉTAT DU JOUR");
+        UI.title(dc, h * 0.145, "ÉTAT DU JOUR");
 
-        var cy = (h * 0.37).toNumber();
-        var r = (w * 0.19).toNumber();
+        var cy = (h * 0.385).toNumber();
+        var r = (w * 0.17).toNumber();
         var col = UI.scoreColor(m.dayScore);
         UI.ring(dc, cx, cy, r, (w * 0.03).toNumber(), (m.dayScore != null) ? m.dayScore / 100.0 : 0, col);
         UI.text(dc, cx, cy, Graphics.FONT_NUMBER_MEDIUM, UI.WHITE, UI.str(m.dayScore), UI.CENTER);
-        UI.text(dc, cx, cy + r + h * 0.045, Graphics.FONT_XTINY, col, HealthModel.verdict(m.dayScore), UI.CENTER);
+        UI.text(dc, cx, cy + r + h * 0.04, Graphics.FONT_XTINY, col, HealthModel.verdict(m.dayScore), UI.CENTER);
 
         // 4 tuiles
         var vy = h * 0.70;
@@ -135,11 +134,10 @@ class MainView extends WatchUi.View {
         var ni = Prayer.nextIndex(pt);
         if (ni >= 0) {
             var t = pt[ni];
-            var left = t - Prayer.nowHours();
-            UI.text(dc, cx, h * 0.88, Graphics.FONT_XTINY, UI.TEAL,
-                Prayer.NAMES[ni] + " " + Prayer.fmt(t) + " · " + Prayer.fmtDur(left), UI.CENTER);
+            // Le compte à rebours est sur la page Prières : ici l'heure seule tient dans le cercle.
+            UI.fit(dc, h * 0.865, Graphics.FONT_XTINY, UI.TEAL, Prayer.NAMES[ni] + " " + Prayer.fmt(t));
         } else {
-            UI.text(dc, cx, h * 0.88, Graphics.FONT_XTINY, UI.DKGRAY, "START : conseils", UI.CENTER);
+            UI.fit(dc, h * 0.865, Graphics.FONT_XTINY, UI.DKGRAY, "START : conseils");
         }
     }
 
@@ -151,19 +149,19 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.10, "SOMMEIL");
-        UI.text(dc, cx, h * 0.16, Graphics.FONT_XTINY, UI.GRAY,
-            m.sleepFromGarmin ? "score Garmin" : (m.nightOngoing ? "nuit en cours (estimée)" : "nuit dernière (estimée)"), UI.CENTER);
-
-        var cy = (h * 0.31).toNumber();
-        var r = (w * 0.11).toNumber();
+        UI.title(dc, h * 0.12, "SOMMEIL");
         var col = UI.scoreColor(m.sleepScore);
-        UI.ring(dc, cx, cy, r, (w * 0.022).toNumber(), (m.sleepScore != null) ? m.sleepScore / 100.0 : 0, col);
-        UI.text(dc, cx, cy, Graphics.FONT_SMALL, UI.WHITE, UI.str(m.sleepScore), UI.CENTER);
-        UI.text(dc, cx, cy + r + h * 0.04, Graphics.FONT_XTINY, col, HealthModel.verdict(m.sleepScore), UI.CENTER);
+        // Verdict + contexte sur une ligne : libère la place des 5 lignes du bas.
+        UI.fit(dc, h * 0.19, Graphics.FONT_XTINY, col,
+            HealthModel.verdict(m.sleepScore) + " · " + (m.nightOngoing ? "nuit en cours" : "nuit estimée"));
 
-        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
-        var y = h * 0.52;
+        var cy = (h * 0.325).toNumber();
+        var r = (w * 0.095).toNumber();
+        UI.ring(dc, cx, cy, r, (w * 0.02).toNumber(), (m.sleepScore != null) ? m.sleepScore / 100.0 : 0, col);
+        UI.text(dc, cx, cy, Graphics.FONT_SMALL, UI.WHITE, UI.str(m.sleepScore), UI.CENTER);
+
+        var step = dc.getFontHeight(Graphics.FONT_XTINY) + 1;
+        var y = h * 0.48;
         var gain = (m.bbGain != null) ? "+" + m.bbGain + " (" + m.bbWake + ")" : "--";
         UI.row(dc, y, "Recharge BB", gain, UI.scoreColor((m.bbGain != null) ? m.bbGain * 100 / 60 : null));
         y += step;
@@ -186,7 +184,7 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.10, "COEUR & STRESS");
+        UI.title(dc, h * 0.12, "COEUR & STRESS");
         UI.text(dc, cx, h * 0.25, Graphics.FONT_NUMBER_MILD, 0xFF5555, UI.str(m.hrNow), UI.CENTER);
         UI.text(dc, cx, h * 0.355, Graphics.FONT_XTINY, UI.GRAY, "bpm maintenant", UI.CENTER);
 
@@ -214,7 +212,7 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.10, "ACTIVITÉ");
+        UI.title(dc, h * 0.12, "ACTIVITÉ");
         UI.text(dc, cx, h * 0.24, Graphics.FONT_NUMBER_MILD, UI.WHITE, UI.str(m.steps), UI.CENTER);
         var pct = (m.steps != null && m.stepGoal != null && m.stepGoal > 0) ? m.steps.toFloat() / m.stepGoal : 0;
         UI.bar(dc, cx, h * 0.335, w * 0.5, (h * 0.025).toNumber() + 2, pct, UI.scoreColor(pct * 100));
@@ -244,7 +242,7 @@ class MainView extends WatchUi.View {
         var h = dc.getHeight();
         var cx = w / 2;
 
-        UI.title(dc, h * 0.10, "PRIÈRES");
+        UI.title(dc, h * 0.12, "PRIÈRES");
         if (pt == null) {
             UI.para(dc, "Position inconnue. Fais un relevé GPS (lance une activité en extérieur) ou saisis latitude/longitude dans les réglages Connect IQ.",
                 [Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.22, h * 0.82, 14, UI.WHITE, true);
@@ -265,8 +263,7 @@ class MainView extends WatchUi.View {
         y += step;
         UI.row(dc, y, "Dernier tiers", Prayer.fmt(nt[1]), 0xAA55FF);
         if (ni >= 0) {
-            UI.text(dc, cx, h * 0.90, Graphics.FONT_XTINY, UI.GOLD,
-                Prayer.NAMES[ni] + " dans " + Prayer.fmtDur(pt[ni] - Prayer.nowHours()), UI.CENTER);
+            UI.fit(dc, h * 0.88, Graphics.FONT_XTINY, UI.GOLD, "dans " + Prayer.fmtDur(pt[ni] - Prayer.nowHours()));
         }
     }
 
@@ -278,7 +275,7 @@ class MainView extends WatchUi.View {
         var cx = w / 2;
         var m = model;
 
-        UI.title(dc, h * 0.10, "PLUS DE DONNÉES");
+        UI.title(dc, h * 0.12, "AUTRES DONNÉES");
         var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
         var y = h * 0.21;
         var vo2 = UI.str(m.vo2Run);
@@ -298,7 +295,7 @@ class MainView extends WatchUi.View {
         UI.row(dc, y, "Altitude", (m.elevM != null) ? m.elevM + " m" : "--", UI.WHITE);
 
         var n = AllDataView.collect(m).size();
-        UI.text(dc, cx, h * 0.86, Graphics.FONT_XTINY, UI.GOLD, "START : tout (" + n + " valeurs)", UI.CENTER);
+        UI.fit(dc, h * 0.845, Graphics.FONT_XTINY, UI.GOLD, "START : " + n + " valeurs");
     }
 
     // ------------------------------------------------------------- Conseils
@@ -307,15 +304,15 @@ class MainView extends WatchUi.View {
         var w = dc.getWidth();
         var h = dc.getHeight();
         var cx = w / 2;
-        UI.title(dc, h * 0.12, "CONSEILS DU JOUR");
+        UI.title(dc, h * 0.12, "CONSEILS");
 
         var list = Advice.build(model, pt, null);
         var rtl = Advice.isArabic();
         // Arabe (police Amiri, plus haute) : 3 conseils plus espacés au lieu de 4.
-        var maxN = rtl ? 3 : 4;
+        var maxN = 3;
         var n = (list.size() < maxN) ? list.size() : maxN;
-        var step = rtl ? h * 0.17 : h * 0.13;
-        var y = rtl ? h * 0.31 : h * 0.29;
+        var step = h * 0.18;
+        var y = h * 0.30;
         for (var i = 0; i < n; i++) {
             var a = list[i];
             var hc = UI.halfChord(dc, y, dc.getFontHeight(Graphics.FONT_TINY)) - 18;
@@ -335,16 +332,16 @@ class MainView extends WatchUi.View {
             if (tImg != null) {
                 dc.drawBitmap(tx - tImg.getWidth(), y - h * 0.035 - tImg.getHeight() / 2, tImg);
             } else {
-                UI.text(dc, tx, y - h * 0.025, tf, UI.WHITE, a[1], just);
+                UI.text(dc, tx, y - h * 0.035, tf, UI.WHITE, UI.clip(dc, a[1], tf, 2 * hc - 14), just);
             }
             if (cImg != null) {
                 dc.drawBitmap(tx - cImg.getWidth(), y + h * 0.05 - cImg.getHeight() / 2, cImg);
             } else {
-                UI.text(dc, tx, y + h * 0.035, Graphics.FONT_XTINY, Advice.CAT_COLORS[a[0]], Advice.catName(a[0]), just);
+                UI.text(dc, tx, y + h * 0.05, Graphics.FONT_XTINY, Advice.CAT_COLORS[a[0]], Advice.catName(a[0]), just);
             }
             y += step;
         }
-        UI.text(dc, cx, h * 0.86, Graphics.FONT_XTINY, UI.GRAY, "START : lire les conseils", UI.CENTER);
+        UI.fit(dc, h * 0.845, Graphics.FONT_XTINY, UI.GRAY, "START : lire");
     }
 }
 

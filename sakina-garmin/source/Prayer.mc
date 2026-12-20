@@ -75,9 +75,14 @@ module Prayer {
     }
 
     // Durée (h) entre midi solaire et le moment où le soleil est à -angle°.
+    // Retourne null si le soleil n'atteint jamais cet angle ce jour-là (hautes latitudes en été).
     function angleTime(angle, lat, decl) {
         var num = -dsin(angle) - dsin(decl) * dsin(lat);
-        return darccos(num / (dcos(decl) * dcos(lat))) / 15.0d;
+        var x = num / (dcos(decl) * dcos(lat));
+        if (x > 1.0d || x < -1.0d) {
+            return null;
+        }
+        return darccos(x) / 15.0d;
     }
 
     // Retourne [Fajr, Shourouq, Dhohr, Asr, Maghrib, Isha] en heures locales décimales, ou null.
@@ -98,10 +103,24 @@ module Prayer {
         var eqt = s[1];
 
         var dhuhr = 12.0d + tz - lon / 15.0d - eqt;
-        var rise = dhuhr - angleTime(0.833d, lat, decl);
-        var sunset = dhuhr + angleTime(0.833d, lat, decl);
-        var fajr = dhuhr - angleTime(p[0], lat, decl);
-        var isha = (p[2] > 0) ? sunset + p[2] / 60.0d : dhuhr + angleTime(p[1], lat, decl);
+        var half = angleTime(0.833d, lat, decl);
+        if (half == null) {
+            return null;   // jour ou nuit polaire : pas d'horaire fiable
+        }
+        var rise = dhuhr - half;
+        var sunset = dhuhr + half;
+        // Règle des hautes latitudes (« angle-based ») : Fajr et Isha restent dans une
+        // part de la nuit égale à angle/60, même si le crépuscule ne finit jamais.
+        var nightLen = 24.0d - 2 * half;
+        var fa = angleTime(p[0], lat, decl);
+        var fMax = nightLen * p[0] / 60.0d;
+        var fajr = (fa == null || (dhuhr - fa) < rise - fMax) ? rise - fMax : dhuhr - fa;
+        var isha = sunset + p[2] / 60.0d;
+        if (p[2] == 0) {
+            var ia = angleTime(p[1], lat, decl);
+            var iMax = nightLen * p[1] / 60.0d;
+            isha = (ia == null || (dhuhr + ia) > sunset + iMax) ? sunset + iMax : dhuhr + ia;
+        }
 
         var a = darccot(asrFactor + dtan((lat - decl).abs()));
         var asr = dhuhr + darccos((dsin(a) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat))) / 15.0d;

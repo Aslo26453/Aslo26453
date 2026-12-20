@@ -80,6 +80,29 @@ module UI {
         return (v > 0) ? Math.sqrt(v) : 0;
     }
 
+    // Polices pour un texte arabe dynamique (valeurs du jour) : les polices système de la
+    // montre n'ont pas toujours les lettres arabes. On prend la police vectorielle Noto
+    // Naskh Arabic intégrée au firmware ; null si l'appareil ne la propose pas.
+    function arabicFonts() {
+        if (!(Graphics has :getVectorFont)) {
+            return null;
+        }
+        var out = [];
+        var sizes = [30, 26, 22];
+        for (var i = 0; i < sizes.size(); i++) {
+            var f = null;
+            try {
+                f = Graphics.getVectorFont({ :face => ["NotoNaskhArabicBold", "NotoNaskhArabicRegular"], :size => sizes[i] });
+            } catch (e) {
+                f = null;
+            }
+            if (f != null) {
+                out.add(f);
+            }
+        }
+        return (out.size() > 0) ? out : null;
+    }
+
     function prep(dc as Graphics.Dc) as Void {
         if (dc has :setAntiAlias) {
             dc.setAntiAlias(true);
@@ -89,8 +112,29 @@ module UI {
     }
 
     function title(dc as Graphics.Dc, y, text as String) as Void {
-        dc.setColor(GOLD, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(dc.getWidth() / 2, y, Graphics.FONT_XTINY, text, CENTER);
+        fit(dc, y, Graphics.FONT_XTINY, GOLD, text);
+    }
+
+    // Raccourcit s (avec ".") jusqu'à ce qu'il tienne dans maxW pixels.
+    function clip(dc as Graphics.Dc, s as String, font, maxW) as String {
+        if (dc.getTextWidthInPixels(s, font) <= maxW) {
+            return s;
+        }
+        while (s.length() > 2 && dc.getTextWidthInPixels(s + ".", font) > maxW) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s + ".";
+    }
+
+    // Texte centré sur une ligne qui ne dépasse jamais du cercle :
+    // passe en FONT_XTINY si besoin, puis raccourcit.
+    function fit(dc as Graphics.Dc, y, font, color, s as String) as Void {
+        var avail = 2 * (halfChord(dc, y, dc.getFontHeight(font)) - 6);
+        if (dc.getTextWidthInPixels(s, font) > avail && font != Graphics.FONT_XTINY) {
+            font = Graphics.FONT_XTINY;
+            avail = 2 * (halfChord(dc, y, dc.getFontHeight(font)) - 6);
+        }
+        text(dc, dc.getWidth() / 2, y, font, color, clip(dc, s, font, avail), CENTER);
     }
 
     function text(dc as Graphics.Dc, x, y, font, color, s, just) as Void {
@@ -137,13 +181,9 @@ module UI {
         var max = dc.getWidth() * 0.40;
         if (hc > max) { hc = max; }
         // Tronque le libellé s'il chevauche la valeur.
+        value = clip(dc, value, font, hc * 1.2);
         var room = 2 * hc - dc.getTextWidthInPixels(value, font) - 8;
-        if (dc.getTextWidthInPixels(label, font) > room) {
-            while (label.length() > 2 && dc.getTextWidthInPixels(label + ".", font) > room) {
-                label = label.substring(0, label.length() - 1);
-            }
-            label += ".";
-        }
+        label = clip(dc, label, font, room);
         text(dc, cx - hc, y, font, GRAY, label, LEFT);
         text(dc, cx + hc, y, font, color, value, RIGHT);
     }

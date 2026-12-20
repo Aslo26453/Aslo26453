@@ -84,13 +84,13 @@ class AllDataView extends WatchUi.View {
         UI.prep(dc);
         var h = dc.getHeight();
         var step = dc.getFontHeight(Graphics.FONT_XTINY) + 2;
-        _visible = ((h * 0.66) / step).toNumber();
+        _visible = ((h * 0.60) / step).toNumber();
         var n = _rows.size();
         var last = (_top + _visible < n) ? _top + _visible : n;
-        UI.title(dc, h * 0.10, "TOUTES LES DONNÉES");
-        UI.text(dc, dc.getWidth() / 2, h * 0.16, Graphics.FONT_XTINY, UI.GRAY,
-            (n == 0) ? "aucune" : (_top + 1) + "-" + last + " / " + n, UI.CENTER);
-        var y = h * 0.24;
+        UI.title(dc, h * 0.12, "TOUT");
+        UI.fit(dc, h * 0.185, Graphics.FONT_XTINY, UI.GRAY,
+            (n == 0) ? "aucune" : (_top + 1) + "-" + last + " / " + n);
+        var y = h * 0.265;
         for (var i = _top; i < last; i++) {
             UI.row(dc, y, _rows[i][0], _rows[i][1], UI.WHITE);
             y += step;

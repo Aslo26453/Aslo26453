@@ -57,9 +57,8 @@ class AdviceView extends WatchUi.View {
             if (cat != null) { center(dc, cat, x0 + cw + 8 + iw / 2, h * 0.09); }
             center(dc, art[0], cx, h * 0.20);
         } else {
-            UI.text(dc, cx, h * 0.09, Graphics.FONT_XTINY, catCol,
-                Advice.catName(a[0]) + "  " + counter, UI.CENTER);
-            UI.para(dc, a[1], [Graphics.FONT_SMALL, Graphics.FONT_TINY], h * 0.13, h * 0.27, 10, UI.GOLD, true);
+            UI.fit(dc, h * 0.11, Graphics.FONT_XTINY, catCol, Advice.catName(a[0]) + "  " + counter);
+            UI.para(dc, a[1], [Graphics.FONT_SMALL, Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.145, h * 0.28, 10, UI.GOLD, true);
         }
 
         if (_sub == 0) {
@@ -67,9 +66,11 @@ class AdviceView extends WatchUi.View {
                 UI.text(dc, cx, h * 0.305, Graphics.FONT_XTINY, UI.GRAY, Advice.label(:advice), UI.CENTER);
             }
             // Le conseil santé contient tes valeurs du jour : il reste en police de la montre.
-            UI.para(dc, a[2], [Graphics.FONT_TINY, Graphics.FONT_XTINY], h * 0.35, h * 0.83, 12, UI.WHITE, true);
+            var hf = Advice.isArabic() ? UI.arabicFonts() : null;
+            if (hf == null) { hf = [Graphics.FONT_TINY, Graphics.FONT_XTINY]; }
+            UI.para(dc, a[2], hf, h * 0.35, h * 0.83, 12, UI.WHITE, true);
             if (!label(dc, :next, cx, h * 0.89)) {
-                UI.text(dc, cx, h * 0.89, Graphics.FONT_XTINY, UI.DKGRAY, Advice.label(:next), UI.CENTER);
+                UI.fit(dc, h * 0.875, Graphics.FONT_XTINY, UI.DKGRAY, Advice.label(:next));
             }
         } else {
             if (!label(dc, :sunnah, cx, h * 0.305)) {

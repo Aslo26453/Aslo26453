@@ -37,8 +37,13 @@ class SakinaGlanceView extends WatchUi.GlanceView {
         dc.drawText(0, h * 0.18, Graphics.FONT_XTINY, "SAKINA", just);
 
         dc.setColor(0xFFFFFF, Graphics.COLOR_TRANSPARENT);
-        var line = "Énergie " + ((bb != null) ? bb.toString() : "--") + "  Stress " + ((st != null) ? st.toString() : "--");
-        dc.drawText(0, h * 0.50, Graphics.FONT_TINY, line, just);
+        // Largeur d'un glance ~ 200 px : police réduite et libellés courts, puis contrôle de largeur.
+        var line = "BB " + ((bb != null) ? bb.toString() : "--") + "  Stress " + ((st != null) ? st.toString() : "--");
+        var font = Graphics.FONT_TINY;
+        if (dc.getTextWidthInPixels(line, font) > dc.getWidth()) {
+            font = Graphics.FONT_XTINY;
+        }
+        dc.drawText(0, h * 0.50, font, line, just);
 
         var pt = Prayer.compute(Loc.get());
         var ni = Prayer.nextIndex(pt);

@@ -1,4 +1,5 @@
 import Toybox.Activity;
+import Toybox.Application;
 import Toybox.ActivityMonitor;
 import Toybox.Complications;
 import Toybox.Lang;
@@ -76,6 +77,7 @@ class HealthModel {
     }
 
     function refresh() as Void {
+        reset();
         readActivity();
         readProfile();
         readSensors();
@@ -86,6 +88,16 @@ class HealthModel {
     }
 
     // ---------------------------------------------------------------- lecture
+
+    // Efface les mesures précédentes : une valeur qui disparaît ne doit pas rester affichée.
+    private function reset() as Void {
+        hrNow = null; restHr = null; restHrAvg = null; bbNow = null; stressNow = null;
+        spo2 = null; resp = null; steps = null; stepGoal = null; calories = null;
+        floors = null; distKm = null; imWeek = null; imWeekGoal = null; recoveryH = null;
+        imDay = null; floorsDown = null; metersUp = null; moveBar = null; vo2Run = null;
+        vo2Bike = null; weightKg = null; heightCm = null; age = null; tempC = null;
+        pressureHpa = null; elevM = null; steps7 = null;
+    }
 
     private function readActivity() as Void {
         var info = ActivityMonitor.getInfo();
@@ -208,7 +220,10 @@ class HealthModel {
     }
 
     // Dernière valeur valide des `maxAgeSec` dernières secondes.
+    // Le filtre >= 0 (valeur invalide = -1) ne s'applique qu'aux mesures toujours positives :
+    // température et altitude peuvent être négatives.
     private function latest(kind as Symbol, maxAgeSec as Number) {
+        var signed = (kind == :temp || kind == :elev);
         var it = history(kind, new Time.Duration(maxAgeSec));
         if (it == null) {
             return null;
@@ -216,7 +231,7 @@ class HealthModel {
         var last = null;
         var s = it.next();
         while (s != null) {
-            if (s.data != null && s.data >= 0) {
+            if (s.data != null && (signed || s.data >= 0)) {
                 last = s.data;
             }
             s = it.next();
@@ -286,15 +301,19 @@ class HealthModel {
     private function readNight() as Void {
         var now = Time.now().value();
         var today = Time.today().value();
-        var start = (bedSec > wakeSec) ? today - 86400 + bedSec : today + bedSec;
+        var len = ((wakeSec - bedSec) % 86400 + 86400) % 86400;   // durée de la fenêtre
+        if (len == 0) { len = 8 * 3600; }
         var end = today + wakeSec;
+        var start = end - len;
+        if (now < start) {
+            // Coucher après minuit pas encore atteint : on regarde la nuit précédente.
+            start -= 86400;
+            end -= 86400;
+        }
         nightOngoing = false;
         if (now < end) {
             end = now;
             nightOngoing = true;
-        }
-        if (start >= end) {
-            start = end - 8 * 3600;
         }
         nightStart = start;
         nightEnd = end;
@@ -353,6 +372,7 @@ class HealthModel {
         if (n > 0) {
             hrNight = (sum.toFloat() / n + 0.5).toNumber();
         }
+        var hrCount = n;
 
         // Stress nocturne moyen
         stressNight = null;
@@ -375,6 +395,37 @@ class HealthModel {
         if (n > 0) {
             stressNight = (sum.toFloat() / n + 0.5).toNumber();
         }
+        cacheNight(hrCount, n);
+    }
+
+    // L'historique FC de la montre ne garde que quelques heures : à midi, la nuit
+    // est en partie effacée. On mémorise donc la nuit la plus complète lue.
+    private function cacheNight(hrCount, stCount) as Void {
+        if (nightOngoing) {
+            return;
+        }
+        try {
+            var c = Application.Storage.getValue("night");
+            if (c instanceof Array && c.size() == 9 && c[0] == nightStart) {
+                if (c[1] > hrCount) {
+                    hrNight = c[2];
+                    hrNightMin = c[3];
+                    hrCount = c[1];
+                }
+                if (c[4] > stCount) {
+                    stressNight = c[5];
+                    stCount = c[4];
+                }
+                if (bbGain == null && c[6] != null) {
+                    bbNightMin = c[6];
+                    bbWake = c[7];
+                    bbGain = c[8];
+                }
+            }
+            Application.Storage.setValue("night",
+                [nightStart, hrCount, hrNight, hrNightMin, stCount, stressNight, bbNightMin, bbWake, bbGain]);
+        } catch (e) {
+        }
     }
 
     // ---------------------------------------------------------------- scores
@@ -389,8 +440,9 @@ class HealthModel {
         // --- Sommeil estimé
         var sum = 0.0;
         var w = 0.0;
-        if (bbGain != null) {
-            sum += 40 * clamp(bbGain / 60.0, 0.0, 1.0) * 100;
+        var rq = rechargeQuality();
+        if (rq != null) {
+            sum += 40 * rq * 100;
             w += 40;
         }
         if (stressNight != null) {
@@ -407,11 +459,14 @@ class HealthModel {
             sleepScore = garminSleep;
             sleepFromGarmin = true;
         } else if (w > 0) {
-            var goal = Cfg.get("sleepGoal", 8).toFloat() * 60.0;
-            var r = nightMin / goal;
-            var d = (r >= 1.0) ? 100.0 : clamp((r - 0.5) / 0.5, 0.0, 1.0) * 100;
-            sum += 20 * d;
-            w += 20;
+            // Pendant la nuit, la durée n'est pas encore connue : on ne la note pas.
+            if (!nightOngoing) {
+                var goal = Cfg.get("sleepGoal", 8).toFloat() * 60.0;
+                var r = nightMin / goal;
+                var d = (r >= 1.0) ? 100.0 : clamp((r - 0.5) / 0.5, 0.0, 1.0) * 100;
+                sum += 20 * d;
+                w += 20;
+            }
             sleepScore = (sum / w + 0.5).toNumber();
         } else {
             sleepScore = null;
@@ -449,7 +504,7 @@ class HealthModel {
         var parts = 0;
         var total = 0.0;
         if (steps != null && stepGoal != null && stepGoal > 0) {
-            total += clamp(steps.toFloat() / stepGoal, 0.0, 1.0);
+            total += clamp(steps.toFloat() / (stepGoal * dayFraction()), 0.0, 1.0);
             parts += 1;
         }
         var exp = imExpected();
@@ -458,6 +513,23 @@ class HealthModel {
             parts += 1;
         }
         return (parts > 0) ? total / parts : null;
+    }
+
+    // Part de la journée active écoulée (réveil -> réveil + 16 h), pour juger les pas
+    // au prorata de l'heure : 2 000 pas à 9 h ne sont pas un manque d'activité.
+    function dayFraction() {
+        var ct = System.getClockTime();
+        var since = ct.hour * 3600 + ct.min * 60 - wakeSec;
+        if (since < 0) { since += 86400; }
+        var f = since / (16.0 * 3600);
+        return clamp(f, 0.25, 1.0);
+    }
+
+    // Qualité de la recharge nocturne 0..1. Une petite recharge n'est pas un mauvais
+    // signe si la batterie était déjà haute : on retient le meilleur des deux.
+    function rechargeQuality() {
+        if (bbGain == null || bbWake == null) { return null; }
+        return clamp((bbGain / 60.0 > (bbWake - 10) / 80.0) ? bbGain / 60.0 : (bbWake - 10) / 80.0, 0.0, 1.0);
     }
 
     // Minutes intensives attendues à ce jour de la semaine (semaine du lundi).

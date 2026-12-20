@@ -6,7 +6,16 @@ et donne des conseils pratiques accompagnés d'un hadith authentique ou d'un
 verset, avec sa référence. **Les conseils sont en arabe** par défaut
 (le français reste disponible dans les réglages).
 
-![Aperçu des écrans](docs/apercu.png)
+![Les 7 pages dans le simulateur Garmin (Fenix 8 Solar 51 mm)](docs/simulateur-fr.png)
+
+![Conseils en arabe dans le simulateur](docs/simulateur-ar.png)
+
+Captures prises dans le simulateur Connect IQ officiel (Fenix 8 Solar 51 mm, position
+Chebli, données simulées). Chaque texte est mesuré à l'exécution et, s'il ne tient pas
+dans le cercle de l'écran, passe en petite police puis est raccourci : rien ne déborde,
+même avec une taille de texte agrandie dans les réglages de la montre.
+
+![Aperçu des écrans (maquette)](docs/apercu.png)
 
 ![Conseils en arabe avec la police Amiri](docs/apercu-amiri.png)
 
@@ -42,7 +51,7 @@ Chaque conseil comporte deux écrans : le **constat santé** (avec tes chiffres)
 puis la **Sunnah** et sa référence (Bukhari, Muslim, Abu Dawud, Tirmidhi, ou
 hadith authentifié par al-Albani).
 
-Un **aperçu (glance)** dans la liste des widgets affiche aussi l'énergie, le
+Un **aperçu (glance)** dans la liste des widgets affiche aussi la Body Battery (BB), le
 stress et la prochaine prière.
 
 ### Comment les conseils sont choisis
